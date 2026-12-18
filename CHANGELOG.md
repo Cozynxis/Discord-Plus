@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Separated website deployments from extension builds and updated Chrome publishing to API v2.
 - Added a public privacy policy, MIT license and contribution guidelines.
 - Refreshed the README with browser installation badges and feature information.
 - Added this changelog.

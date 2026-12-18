@@ -1,7 +1,12 @@
-name: Release
+name: Build & Release Extension
 on:
   push:
     branches: [main]
+    paths:
+      - 'manifest.json'
+      - 'src/**'
+      - 'assets/**'
+      - '.github/workflows/build.yml'
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -71,8 +76,11 @@ jobs:
           name: DiscordPlus-Chromium
           path: dist
       - name: Publish to Chrome Web Store
-        uses: PlasmoHQ/bpp@v3
+        uses: wdzeng/chrome-extension@v2
         with:
-          keys: |
-            {"chrome":{"clientId":"${{ secrets.CHROME_CLIENT_ID }}","clientSecret":"${{ secrets.CHROME_CLIENT_SECRET }}","refreshToken":"${{ secrets.CHROME_REFRESH_TOKEN }}","extId":"${{ vars.CHROME_EXTENSION_ID }}","zip":"dist/chromium.zip"}}
-          chrome-file: dist/chromium.zip
+          extension-id: ${{ vars.CHROME_EXTENSION_ID }}
+          publisher-id: ${{ vars.CHROME_PUBLISHER_ID }}
+          client-id: ${{ secrets.CHROME_CLIENT_ID }}
+          client-secret: ${{ secrets.CHROME_CLIENT_SECRET }}
+          refresh-token: ${{ secrets.CHROME_REFRESH_TOKEN }}
+          zip-path: dist/chromium.zip
