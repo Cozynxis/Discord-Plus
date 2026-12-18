@@ -59,3 +59,14 @@
 #dp-sidebar-entry .dp-side-item { font-family:var(--font-primary,inherit); font-size:14px; font-weight:500; }
 .dp-page-active [data-list-item-id^="settings-sidebar___"][aria-selected="true"], .dp-page-active [data-list-item-id^="settings-sidebar___"][class*="selected"] { background:transparent!important; }
 @media(max-width:700px){.dp-inner{padding:32px 24px;}}
+
+/* Discord+ category navigation */
+#dp-sidebar-entry { display:block; min-width:0; max-width:100%; box-sizing:border-box; }
+#dp-subnav[hidden] { display:none!important; }
+#dp-subnav { position:relative; display:flex; flex-direction:column; gap:0; margin:6px 0 6px 17px; padding:0 0 0 12px; border-left:2px solid var(--border-subtle,#292d38); min-width:0; box-sizing:border-box; }
+.dp-subtab { position:relative; display:block; width:100%; min-width:0; box-sizing:border-box; border:0; background:transparent; color:var(--text-muted,#949ba4); font-family:inherit; font-size:14px; line-height:20px; font-weight:400; text-align:left; padding:8px 6px; border-radius:4px; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dp-subtab:hover { color:var(--text-default,#dbdee1); background:var(--background-modifier-hover,#ffffff08); }
+.dp-subtab.dp-sub-selected { color:var(--text-default,#f2f3f5); font-weight:500; overflow:visible; }
+.dp-sub-selected::before { content:""; position:absolute; left:-14px; top:8px; bottom:8px; width:2px; background:var(--text-default,#f2f3f5); border-radius:2px; }
+#dp-settings-panel { min-width:0; box-sizing:border-box; }
+.dp-inner { min-width:0; overflow-wrap:anywhere; }
