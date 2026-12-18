@@ -39,3 +39,5 @@
 .ticket-workspace > .ticket-head:has(#ticket-search) { gap:10px; }
 #ticket-search,#ticket-filter { height:42px; padding:8px 12px; font-size:14px; }
 @media(max-width:480px){.ticket-workspace > .ticket-head:first-child{align-items:flex-start;gap:12px}#ticket-create{width:100%}}
+
+.ticket-status-tag{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:4px 10px;font-size:12px;background:#263b32;color:#9be0b7}.ticket-status-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.ticket-status-tag[data-status=Closed]{background:#34303d;color:#bbb5c9}.staff-preview{width:64px;height:64px;object-fit:cover;border-radius:50%;display:block;margin:10px 0}.ticket-dialog form>.button{margin:6px}.ticket-dialog form input{max-width:100%}
