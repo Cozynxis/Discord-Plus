@@ -6,14 +6,19 @@
 
 **More features. More personalization. Your Discord.**
 
-![Version](https://img.shields.io/badge/version-BetaV1.0-8b5cf6?style=flat-square)
 ![Chrome](https://img.shields.io/badge/Google%20Chrome-supported-4285F4?style=flat-square&logo=googlechrome&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)
 ![Status](https://img.shields.io/badge/status-public%20beta-f59e0b?style=flat-square)
 
 <img src="assets/icons/Banner.jpeg" width="760" alt="Discord+ banner">
 
-[Features](#features) · [Installation](#installation) · [Support](#support) · [Privacy](PRIVACY.md)
+[Features](#-features) · [Installation](#-installation) · [Support](#-support) · [Privacy](PRIVACY.md)
+
+### Install:
+
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/search/Discord%2B)
+![Edge Soon](https://img.shields.io/badge/Microsoft_Edge-SOON-64748b?style=for-the-badge&logo=microsoftedge&logoColor=white)
+![Firefox Soon](https://img.shields.io/badge/Firefox-SOON-64748b?style=for-the-badge&logo=firefoxbrowser&logoColor=white)
 
 </div>
 
