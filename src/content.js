@@ -194,7 +194,7 @@
     }t.append(cards);
     const a=group("Accent Color","Personalize buttons and highlights with your own color.");
     const picker=el("div","dp-picker");const sv=el("div","dp-sv");const dot=el("span","dp-picker-dot");sv.append(dot);const hue=el("div","dp-hue");const hd=el("span","dp-hue-dot");hue.append(hd);
-    const row=el("div","dp-picker-row");const hex=el("input","dp-hex");hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label","HEX color");const sw=el("span","dp-swatch");const reset=el("button","dp-native-button","Reset");reset.type="button";row.append(sw,hex,reset);
+    const row=el("div","dp-picker-row");const hex=el("input","dp-hex");hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label","HEX color");const sw=el("span","dp-swatch");const reset=el("button","dp-native-button","Reset to Original");reset.type="button";row.append(sw,hex,reset);
     let H=235,S=.64,V=.95;
     function fromHex(x){const [r,g,b]=x.slice(1).match(/../g).map(v=>parseInt(v,16)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;V=max;S=max?d/max:0;H=d?60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4):0;}
     function toHex(){const f=n=>{const k=(n+H/60)%6;return Math.round(255*(V-V*S*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,"0");};return "#"+f(5)+f(3)+f(1);}

@@ -131,3 +131,29 @@ html.dp-custom-accent [class*="audioButtonParent_"] > button:hover {
 html.dp-custom-accent [class*="audioButtonParent_"] [class*="lottieIcon_"] {
   --__lottieIconColor:var(--dp-user-accent)!important;
 }
+
+/* Accent foregrounds: native UI only, never SVG geometry, avatars or message content. */
+html.dp-custom-accent :is([class^="toolbar_"],[class^="title_"],[class^="sidebar_"],[class^="guilds_"],[class^="channelTextArea_"],[class^="buttons_"],[role="dialog"],[role="menu"],[class^="membersWrap_"]) :is(button,[role="button"],[role="menuitem"],[role="tab"],[data-list-item-id]) :is(svg,[class^="icon_"]):not([class^="panels_"] *):not([class*="avatar"] *):not([class*="emoji"] *):not([class*="badge"] *):not([class*="botTag"] *):not([class*="danger"] *):not([class*="colorDanger"] *) {
+  color:var(--dp-user-accent)!important;
+  --icon-default:var(--dp-user-accent);
+  --icon-secondary:var(--dp-user-accent);
+  --icon-tertiary:var(--dp-user-accent);
+  --interactive-normal:var(--dp-user-accent);
+}
+html.dp-custom-accent :is([role="dialog"],[class^="sidebar_"],[class^="toolbar_"]) :is([class^="icon_"],[class^="iconContainer_"] > svg):not([class^="panels_"] *):not([class*="avatar"] *):not([class*="danger"] *):not([class*="emoji"] *) {color:var(--dp-user-accent)!important}
+html.dp-custom-accent [role="dialog"] {
+  --control-toggle-background-checked:var(--dp-user-accent)!important;
+  --control-toggle-background-checked-hover:color-mix(in srgb,var(--dp-user-accent),white 12%)!important;
+  --switch-background-checked:var(--dp-user-accent)!important;
+  --control-switch-background-checked:var(--dp-user-accent)!important;
+  --control-brand-background-default:var(--dp-user-accent)!important;
+  --button-filled-brand-background:var(--dp-user-accent)!important;
+}
+html.dp-custom-accent [role="dialog"] :is([role="switch"][aria-checked="true"],[class*="container_"]:has(>input[type="checkbox"]:checked),[class*="switch_"][class*="checked_"]):not([class*="audioButton"]):not([class^="panels_"] *) {background-color:var(--dp-user-accent)!important}
+html.dp-custom-accent [role="dialog"] :is(button,[role="button"]):is([class*="colorBrand_"],[class*="primary_"],[class*="filled_"]):not([class*="danger"]):not([class*="Danger"]):not([class*="lookLink_"]):not([class*="lookBlank_"]):not([class*="lookOutlined_"]):not([class^="panels_"] *) {background-color:var(--dp-user-accent)!important;color: #fff}
+@supports (color:contrast-color(red)) {
+  html.dp-custom-accent [role="dialog"] :is(button,[role="button"]):is([class*="colorBrand_"],[class*="primary_"],[class*="filled_"]):not([class*="danger"]):not([class*="Danger"]):not([class*="lookLink_"]):not([class*="lookBlank_"]):not([class*="lookOutlined_"]):not([class^="panels_"] *) {color:contrast-color(var(--dp-user-accent))!important}
+}
+.dp-picker-row{flex-wrap:wrap}
+.dp-picker-row .dp-hex{min-width:80px;flex:1}
+.dp-picker-row .dp-native-button{font-size:12px;padding:8px 10px}
