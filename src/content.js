@@ -171,6 +171,13 @@
     root.classList.toggle("dp-custom-font",Boolean(font));
     if(font)root.style.setProperty("--dp-user-font",font);else root.style.removeProperty("--dp-user-font");
   }
+  const appearanceGuard=new MutationObserver(()=>{
+    if(!chrome.runtime?.id){appearanceGuard.disconnect();return;}
+    const root=document.documentElement;
+    const palette=themes[state.theme];
+    if(root.classList.contains("dp-custom-theme")!==Boolean(palette)||root.classList.contains("dp-custom-accent")!==Boolean(state.accent)||root.classList.contains("dp-custom-font")!==Boolean(fonts[state.font])||(palette&&root.style.getPropertyValue("--dp-bg")!==palette[0])||(state.accent&&root.style.getPropertyValue("--dp-user-accent")!==state.accent))applyPersonalization();
+  });
+  appearanceGuard.observe(document.documentElement,{attributes:true,attributeFilter:["class","style"]});
   function savePersonal(key,value){state[key]=value;applyPersonalization();chrome.storage.local.set({dpPersonalization:{theme:state.theme,accent:state.accent,font:state.font}});}
   chrome.storage.local.get("dpPersonalization",({dpPersonalization:p})=>{
     if(p){if(Object.hasOwn(themes,p.theme))state.theme=p.theme;if(Object.hasOwn(fonts,p.font))state.font=p.font;if(typeof p.accent==="string")state.accent=p.accent;applyPersonalization();}
@@ -233,7 +240,7 @@
   openRequestedSettings().catch(console.warn);
 
   function restoreAppearance(){if(!chrome.runtime?.id)return;applyPersonalization();patchSettings();}
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)restoreAppearance();});
+  document.addEventListener("visibilitychange",restoreAppearance);
   window.addEventListener("focus",restoreAppearance);
   window.addEventListener("pageshow",()=>{if(!chrome.runtime?.id)return;observer.observe(document.documentElement,{childList:true,subtree:true});restoreAppearance();});
   chrome.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes.dpPersonalization){const p=changes.dpPersonalization.newValue||defaults;Object.assign(state,p);applyPersonalization();}});
