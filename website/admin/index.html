@@ -8,6 +8,7 @@
   <link rel="icon" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="community.css">
+<link rel="stylesheet" href="admin.css">
 </head>
 <body>
   <header>
@@ -33,21 +34,14 @@
       <button class="button primary">Sign in</button>
     </form>
     <div id="dashboard" class="admin-layout" hidden>
-      <div class="panel admin-sidebar"><button class="button" id="ideas-tab" aria-pressed="true">Ideas</button><button class="button" id="statuses-tab" aria-pressed="false">Roadmap statuses</button><button class="button" id="logout">Sign out</button></div>
+      <aside class="panel admin-sidebar"><small>WORKSPACE</small><button class="button" data-tab="overview">Overview</button><button class="button" data-tab="ideas">Ideas</button><button class="button" data-tab="statuses">Roadmap statuses</button><button class="button" id="logout">Sign out</button></aside>
       <div class="admin-content">
-      <section id="ideas-panel"><h2>Manage ideas</h2><div id="entries"></div></section>
-      <section id="statuses-panel" hidden>
-        <form class="panel" id="new-status">
-          <h2>Create status</h2>
-          <label>Name<input name="name" required maxlength="40"></label>
-          <label>Color<input name="color" type="color" value="#5865f2"></label>
-          <label>Position<input name="position" type="number" value="5" required></label>
-          <button class="button primary">Add status</button>
-        </form>
-        <div id="statuses"></div>
-      </section>
+        <section id="overview-panel"><h2>Overview</h2><div id="stats" class="admin-stats"></div></section>
+        <section id="ideas-panel" hidden><div class="admin-heading"><h2>Manage ideas</h2><input id="admin-search" type="search" placeholder="Search ideas"></div><div id="entries"></div></section>
+        <section id="statuses-panel" hidden><div class="admin-heading"><h2>Roadmap statuses</h2><button class="button primary" id="add-status">＋ New status</button></div><div id="statuses"></div></section>
       </div>
     </div>
+    <dialog id="admin-dialog" class="panel admin-dialog"><div id="dialog-content"></div></dialog>
   </main>
   <footer class="wrap"><span>Discord+ · Independent project</span><a href="/Discord-Plus/privacy/">Community privacy</a></footer>
   <script type="module" src="admin.js"></script>

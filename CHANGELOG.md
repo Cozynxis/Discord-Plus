@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Redesigned admin workspace with overview, sidebar, editing dialogs, image moderation and renameable default status.
 - Fixed repeated profile editing, moved idea creation into a modal, added up to three compressed image attachments, and polished the roadmap.
 - Fixed navigation from the admin panel and all community pages to use canonical directory URLs instead of legacy HTML pages.
 - Added custom uploaded community avatars and clean directory URLs with nested admin redirects.
