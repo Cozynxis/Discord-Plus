@@ -8,6 +8,9 @@ All notable changes to Discord+ are documented here.
 - Added a public privacy policy, MIT license and contribution guidelines.
 - Refreshed the README with browser installation badges and feature information.
 - Added this changelog.
+- Added the project website with automatic changelog updates.
+- Expanded the website with interactive theme previews, setup instructions, FAQ and release filters.
+- Reformatted website source files for readability.
 
 ## [BetaV1.0] — 2026-12-18
 
