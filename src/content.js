@@ -7,6 +7,11 @@
   const defaults = {theme:"Default",accent:"",font:"Default"};
   const names = {};
   const state = { ...defaults };
+  const customDefault = {colors:["#21172e","#2b1d3c","#38264c"],end:"#182b46",gradient:false,angle:135};
+  let custom = structuredClone(customDefault);
+  function validColor(v){return typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);}
+  function normalizeCustom(v){return {colors:customDefault.colors.map((c,i)=>validColor(v?.colors?.[i])?v.colors[i]:c),end:validColor(v?.end)?v.end:customDefault.end,gradient:v?.gradient===true,angle:Number.isFinite(v?.angle)?Math.max(0,Math.min(360,v.angle)):135};}
+  function currentPalette(){return state.theme==="Custom"?custom.colors:themes[state.theme];}
   let activeTab = false;
   let section = "Overview";
   const sections = ["Overview","Personalization"];
@@ -129,7 +134,7 @@
   function patchSettings() {
     if (!chrome.runtime?.id) { observer.disconnect(); closePanel(); document.getElementById("dp-sidebar-entry")?.remove(); return; }
     if (internalUpdate) return;
-    if (document.documentElement.classList.contains("dp-custom-theme") !== Boolean(themes[state.theme])) applyPersonalization();
+    if (document.documentElement.classList.contains("dp-custom-theme") !== Boolean(currentPalette())) applyPersonalization();
     internalUpdate = true;
     try {
       if (activeTab) {
@@ -161,9 +166,11 @@
   const fonts = {"Default":"","Inter":"Inter, system-ui, sans-serif","Arial":"Arial, sans-serif","Verdana":"Verdana, sans-serif","Segoe UI":"Segoe UI, sans-serif","Georgia":"Georgia, serif","Monospace":"Consolas, monospace"};
   function applyPersonalization(){
     const root=document.documentElement;
-    const palette=themes[state.theme];
+    const palette=currentPalette();
     root.classList.toggle("dp-custom-theme",Boolean(palette));
     ["--dp-bg","--dp-bg2","--dp-bg3"].forEach((k,i)=>palette?root.style.setProperty(k,palette[i]):root.style.removeProperty(k));
+    root.classList.toggle("dp-gradient-theme",state.theme==="Custom"&&custom.gradient);
+    if(state.theme==="Custom"&&custom.gradient)root.style.setProperty("--dp-gradient",`linear-gradient(${custom.angle}deg, ${custom.colors[0]}, ${custom.end})`);else root.style.removeProperty("--dp-gradient");
     const accent=/^#[0-9a-f]{6}$/i.test(state.accent)?state.accent:"";
     root.classList.toggle("dp-custom-accent",Boolean(accent));
     if(accent)root.style.setProperty("--dp-user-accent",accent);else root.style.removeProperty("--dp-user-accent");
@@ -174,24 +181,56 @@
   const appearanceGuard=new MutationObserver(()=>{
     if(!chrome.runtime?.id){appearanceGuard.disconnect();return;}
     const root=document.documentElement;
-    const palette=themes[state.theme];
+    const palette=currentPalette();
     if(root.classList.contains("dp-custom-theme")!==Boolean(palette)||root.classList.contains("dp-custom-accent")!==Boolean(state.accent)||root.classList.contains("dp-custom-font")!==Boolean(fonts[state.font])||(palette&&root.style.getPropertyValue("--dp-bg")!==palette[0])||(state.accent&&root.style.getPropertyValue("--dp-user-accent")!==state.accent))applyPersonalization();
   });
   appearanceGuard.observe(document.documentElement,{attributes:true,attributeFilter:["class","style"]});
-  function savePersonal(key,value){state[key]=value;applyPersonalization();chrome.storage.local.set({dpPersonalization:{theme:state.theme,accent:state.accent,font:state.font}});}
+  function savePersonal(key,value){state[key]=value;applyPersonalization();chrome.storage.local.set({dpPersonalization:{theme:state.theme,accent:state.accent,font:state.font,custom}});}
   chrome.storage.local.get("dpPersonalization",({dpPersonalization:p})=>{
-    if(p){if(Object.hasOwn(themes,p.theme))state.theme=p.theme;if(Object.hasOwn(fonts,p.font))state.font=p.font;if(typeof p.accent==="string")state.accent=p.accent;applyPersonalization();}
+    if(p){custom=normalizeCustom(p.custom);if(p.theme==="Custom"||Object.hasOwn(themes,p.theme))state.theme=p.theme;if(Object.hasOwn(fonts,p.font))state.font=p.font;if(typeof p.accent==="string")state.accent=p.accent;applyPersonalization();}
   });
+
+  function themeEditor(cards){
+    const box=el("div","dp-theme-editor");
+    const top=el("div","dp-editor-top");top.append(el("strong","","Theme Creator"));
+    const reset=el("button","dp-native-button","Reset custom theme");reset.type="button";top.append(reset);box.append(top);
+    const modes=el("div","dp-editor-modes");
+    const solid=el("button","dp-native-button","Solid"),gradient=el("button","dp-native-button","Gradient");
+    solid.type=gradient.type="button";modes.append(solid,gradient);box.append(modes);
+    const preview=el("div","dp-editor-preview");preview.append(el("i"),el("i"),el("i"));box.append(preview);
+    const fields=el("div","dp-editor-fields");box.append(fields);
+    const picker=el("div","dp-picker dp-editor-picker");picker.hidden=true;box.append(picker);
+    const sv=el("div","dp-sv"),dot=el("span","dp-picker-dot"),hue=el("div","dp-hue"),hd=el("span","dp-hue-dot");sv.append(dot);hue.append(hd);picker.append(sv,hue);
+    const hex=el("input","dp-hex");hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label","Theme HEX color");picker.append(hex);
+    const direction=el("div","dp-editor-direction"),label=el("span"),track=el("div","dp-editor-track"),thumb=el("span");track.append(thumb);track.tabIndex=0;track.setAttribute("role","slider");track.setAttribute("aria-label","Gradient direction");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","360");direction.append(label,track);box.append(direction);
+    let selected=0,H=0,S=0,V=0;
+    const get=()=>selected===3?custom.end:custom.colors[selected];
+    const set=v=>{if(selected===3)custom.end=v;else custom.colors[selected]=v;};
+    function read(){const [r,g,b]=get().slice(1).match(/../g).map(x=>parseInt(x,16)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;V=max;S=max?d/max:0;H=d?60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4):0;}
+    function color(){const f=n=>{const k=(n+H/60)%6;return Math.round(255*(V-V*S*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,"0");};return "#"+f(5)+f(3)+f(1);}
+    const buttons=["Chat","Sidebar","Surfaces","Gradient end"].map((name,i)=>{const b=el("button","dp-editor-color");b.type="button";const sw=el("span","dp-swatch");b.append(sw,el("span","",name));b.onclick=()=>{selected=i;read();picker.hidden=false;draw();};fields.append(b);return b;});
+    function draw(){solid.setAttribute("aria-pressed",String(!custom.gradient));gradient.setAttribute("aria-pressed",String(custom.gradient));buttons[3].hidden=!custom.gradient;direction.hidden=!custom.gradient;buttons.forEach((b,i)=>{b.firstChild.style.background=i===3?custom.end:custom.colors[i];b.setAttribute("aria-pressed",String(!picker.hidden&&selected===i));});preview.style.background=custom.gradient?`linear-gradient(${custom.angle}deg,${custom.colors[0]},${custom.end})`:custom.colors[0];preview.children[0].style.background=custom.colors[2];preview.children[1].style.background=custom.colors[1];label.textContent="Direction · "+custom.angle+"°";thumb.style.left=custom.angle/360*100+"%";track.setAttribute("aria-valuenow",String(custom.angle));sv.style.backgroundColor="hsl("+H+" 100% 50%)";dot.style.left=S*100+"%";dot.style.top=(1-V)*100+"%";hd.style.left=H/360*100+"%";hex.value=get();const card=cards.lastElementChild?.firstElementChild;if(card){custom.colors.forEach((v,i)=>card.style.setProperty("--p"+i,v));card.style.background=preview.style.background;}}
+    function commit(){savePersonal("theme","Custom");}
+    function drag(n,fn){const update=e=>{const r=n.getBoundingClientRect();fn(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)));draw();applyPersonalization();};n.onpointerdown=e=>{n.setPointerCapture(e.pointerId);update(e);};n.onpointermove=e=>{if(n.hasPointerCapture(e.pointerId))update(e);};n.onpointerup=e=>{update(e);commit();};n.onpointercancel=commit;}
+    drag(sv,(x,y)=>{S=x;V=1-y;set(color());});drag(hue,x=>{H=x*359.99;set(color());});drag(track,x=>{custom.angle=Math.round(x*360);});
+    track.onkeydown=e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();custom.angle=e.key==="Home"?0:e.key==="End"?360:Math.max(0,Math.min(360,custom.angle+(e.key==="ArrowLeft"?-5:5)));draw();commit();};
+    hex.onchange=()=>{if(validColor(hex.value)){set(hex.value);read();commit();}draw();};
+    solid.onclick=()=>{custom.gradient=false;if(selected===3){selected=0;read();}draw();commit();};gradient.onclick=()=>{custom.gradient=true;draw();commit();};
+    reset.onclick=()=>{custom=structuredClone(customDefault);selected=0;picker.hidden=true;read();draw();commit();};
+    read();draw();return box;
+  }
+
   function personalization(){
     const wrap=el("div","dp-personal");
     const group=(title,desc)=>{const s=el("section","dp-section");s.append(el("h3","",title),el("p","dp-description",desc));wrap.append(s);return s;};
     const t=group("Custom Themes","Choose a local color theme for your Discord interface.");
     const cards=el("div","dp-theme-grid");
-    for(const [name,p] of Object.entries(themes)){
+    for(const [name,p] of Object.entries({...themes,Custom:custom.colors})){
       const b=el("button","dp-theme-card");b.type="button";b.setAttribute("aria-pressed",String(state.theme===name));
       const preview=el("div","dp-theme-preview");const colors=p||["#202126","#2b2d31","#383a40"];colors.forEach((v,i)=>preview.style.setProperty("--p"+i,v));
-      preview.append(el("i"),el("i"),el("i"));b.append(preview,el("span","",name));b.onclick=()=>{savePersonal("theme",name);cards.querySelectorAll("button").forEach(n=>n.setAttribute("aria-pressed",String(n===b)));};cards.append(b);
+      preview.append(el("i"),el("i"),el("i"));b.append(preview,el("span","",name));b.onclick=()=>{savePersonal("theme",name);cards.querySelectorAll("button").forEach(n=>n.setAttribute("aria-pressed",String(n===b)));;editor.hidden=name!=="Custom";};cards.append(b);
     }t.append(cards);
+    const editor=themeEditor(cards);editor.hidden=state.theme!=="Custom";t.append(editor);
     const a=group("Accent Color","Personalize buttons and highlights with your own color.");
     const picker=el("div","dp-picker");const sv=el("div","dp-sv");const dot=el("span","dp-picker-dot");sv.append(dot);const hue=el("div","dp-hue");const hd=el("span","dp-hue-dot");hue.append(hd);
     const row=el("div","dp-picker-row");const hex=el("input","dp-hex");hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label","HEX color");const sw=el("span","dp-swatch");const reset=el("button","dp-native-button","Reset to Original");reset.type="button";row.append(sw,hex,reset);
@@ -211,7 +250,7 @@
     trigger.onclick=()=>{list.hidden=!list.hidden;trigger.setAttribute("aria-expanded",String(!list.hidden));};
     for(const [name,family] of Object.entries(fonts)){const b=el("button","dp-font-option",name);b.type="button";b.style.fontFamily=family;b.onclick=()=>{savePersonal("font",name);trigger.textContent=name+"  ▾";sample.style.fontFamily=family;list.hidden=true;trigger.setAttribute("aria-expanded","false");};list.append(b);}
     menu.append(trigger,list);font.append(menu,sample);
-    const resetAll=el("button","dp-native-button","Reset all personalization");resetAll.type="button";resetAll.onclick=()=>{Object.assign(state,defaults);savePersonal("theme","Default");renderPanel();};wrap.append(resetAll);return wrap;
+    const resetAll=el("button","dp-native-button","Reset all personalization");resetAll.type="button";resetAll.onclick=()=>{Object.assign(state,defaults);custom=structuredClone(customDefault);savePersonal("theme","Default");renderPanel();};wrap.append(resetAll);return wrap;
   }
 
   function createBrandLogo() {
@@ -243,6 +282,6 @@
   document.addEventListener("visibilitychange",restoreAppearance);
   window.addEventListener("focus",restoreAppearance);
   window.addEventListener("pageshow",()=>{if(!chrome.runtime?.id)return;observer.observe(document.documentElement,{childList:true,subtree:true});restoreAppearance();});
-  chrome.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes.dpPersonalization){const p=changes.dpPersonalization.newValue||defaults;Object.assign(state,p);applyPersonalization();}});
+  chrome.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes.dpPersonalization){const p=changes.dpPersonalization.newValue||defaults;custom=normalizeCustom(p.custom);Object.assign(state,{theme:p.theme==="Custom"||Object.hasOwn(themes,p.theme)?p.theme:"Default",accent:validColor(p.accent)?p.accent:"",font:Object.hasOwn(fonts,p.font)?p.font:"Default"});applyPersonalization();}});
   window.addEventListener("pagehide", () => observer.disconnect());
 })();
