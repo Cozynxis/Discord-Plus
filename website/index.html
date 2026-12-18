@@ -36,12 +36,18 @@
       </div>
       <div class="home-preview">
         <div class="preview-top"><i></i><i></i><i></i><span>Discord+ · Personalization</span></div>
-        <div class="demo" id="theme-demo" data-theme="violet">
-          <div class="demo-app"><div class="demo-servers"><b>+</b><span>✦</span><span>G</span></div><div class="demo-channels"><strong>Discord+ Lounge</strong><small>TEXT CHANNELS</small><span># general</span><span># themes</span><span># suggestions</span></div><div class="demo-chat"><strong># general</strong><div class="demo-message"><b>✦</b><div><strong>Discord+</strong><p>Welcome to your personalized space.</p></div></div><div class="demo-message"><b>G</b><div><strong>Guest</strong><p>Love this theme!</p></div></div><div class="demo-input">Message #general</div></div></div>
-          <div class="demo-controls"><span>Try a theme</span><button data-theme-choice="violet" aria-pressed="true">Violet</button><button data-theme-choice="ocean" aria-pressed="false">Ocean</button><button data-theme-choice="sunset" aria-pressed="false">Sunset</button><button data-theme-choice="midnight" aria-pressed="false">Midnight</button></div>
-          <label class="demo-slider">Accent color <input id="demo-accent" type="color" value="#b0a1ff"></label>
-          <label class="demo-slider">Text size <input id="demo-size" type="range" min="11" max="17" value="13"></label>
-          <small>Interactive website demo · does not change Discord itself.</small>
+        <div class="simple-preview" id="theme-demo" data-theme="violet">
+          <img class="preview-logo" src="assets/icon.png" alt="">
+          <h2>Make it yours.</h2>
+          <p>Choose a look for your Discord.</p>
+          <div class="simple-swatches" aria-label="Preview themes">
+            <button data-theme-choice="violet" aria-pressed="true" aria-label="Violet" title="Violet"></button>
+            <button data-theme-choice="ocean" aria-pressed="false" aria-label="Ocean" title="Ocean"></button>
+            <button data-theme-choice="sunset" aria-pressed="false" aria-label="Sunset" title="Sunset"></button>
+            <button data-theme-choice="midnight" aria-pressed="false" aria-label="Midnight" title="Midnight"></button>
+          </div>
+          <div class="simple-sample"><span>Appearance</span><strong id="theme-name">Violet</strong><div class="sample-line"></div><div class="sample-line short"></div><div class="sample-action">Personalization</div></div>
+          <small>Interactive theme preview</small>
         </div>
       </div>
     </section>
