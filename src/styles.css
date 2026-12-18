@@ -70,3 +70,24 @@
 .dp-sub-selected::before { content:""; position:absolute; left:-14px; top:8px; bottom:8px; width:2px; background:var(--text-default,#f2f3f5); border-radius:2px; }
 #dp-settings-panel { min-width:0; box-sizing:border-box; }
 .dp-inner { min-width:0; overflow-wrap:anywhere; }
+
+/* First-run welcome */
+.dp-welcome-overlay{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#050610b8;backdrop-filter:blur(7px);animation:dp-welcome-fade .24s ease both;font-family:var(--font-primary,system-ui,sans-serif)}
+.dp-welcome-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,460px);box-sizing:border-box;max-height:calc(100vh - 48px);overflow-y:auto;text-align:center;padding:44px 32px 28px;border:1px solid #a78bfa70;border-radius:20px;background:linear-gradient(145deg,#272044,#141522 55%,#211635);color:#f5f3ff;box-shadow:0 24px 90px #0009,0 0 45px #9147ff40;animation:dp-welcome-enter .38s cubic-bezier(.2,.8,.2,1) both}
+.dp-welcome-card::before{content:"";position:absolute;z-index:-1;inset:-70%;background:conic-gradient(transparent 25%,#8b5cf644,transparent 55%,#c084fc33,transparent 85%);animation:dp-welcome-spin 12s linear infinite;pointer-events:none}
+.dp-welcome-mark{display:grid;place-items:center;width:78px;height:78px;margin:0 auto 22px;border-radius:24px;background:linear-gradient(135deg,#6342df,#b85af0);font-size:44px;box-shadow:0 0 32px #a855f788;animation:dp-welcome-glow 2.8s ease-in-out infinite}
+.dp-welcome-version{display:inline-block;font-size:11px;letter-spacing:.12em;font-weight:700;color:#c4b5fd}
+.dp-welcome-card h2{font-size:30px;line-height:1.2;font-weight:750;margin:12px 0}
+.dp-welcome-card p{font-size:14px;line-height:1.55;color:#c5c3d2;margin:0 0 24px}
+.dp-welcome-close{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#b9b5cb;font-size:26px;cursor:pointer}
+.dp-welcome-action{width:100%;min-height:44px;border:0;border-radius:8px;background:#5865f2;color:white;font:600 14px var(--font-primary,system-ui);cursor:pointer;transition:background .15s,transform .15s}
+.dp-welcome-action:hover{background:#4752c4;transform:translateY(-1px)}
+.dp-welcome-action:disabled{opacity:.6;cursor:wait}
+.dp-welcome-card .dp-welcome-status{margin:12px 0 0;font-size:12px}
+.dp-welcome-status:empty{display:none}
+.dp-welcome-leaving{opacity:0;transition:opacity .18s;pointer-events:none}
+@keyframes dp-welcome-fade{from{opacity:0}to{opacity:1}}
+@keyframes dp-welcome-enter{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes dp-welcome-spin{to{transform:rotate(360deg)}}
+@keyframes dp-welcome-glow{50%{box-shadow:0 0 48px #a855f7bb}}
+@media(prefers-reduced-motion:reduce){.dp-welcome-overlay,.dp-welcome-card,.dp-welcome-card::before,.dp-welcome-mark{animation:none!important}}
