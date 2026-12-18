@@ -150,6 +150,13 @@
   });
 
 
+  function createBrandLogo() {
+    const img = el("img", "dp-brand-logo");
+    img.src = chrome.runtime.getURL("assets/icons/icon-128.png");
+    img.alt = "Discord+";
+    img.width = 96; img.height = 96;
+    return img;
+  }
   function welcome() {
     if (document.getElementById("dp-welcome")) return;
     const overlay = el("div", "dp-welcome-overlay");
@@ -160,7 +167,7 @@
     card.setAttribute("aria-labelledby","dp-welcome-title");
     const close = el("button","dp-welcome-close","×");
     close.type="button"; close.setAttribute("aria-label","Close");
-    const mark = el("div","dp-welcome-mark","✦");
+    const mark = createBrandLogo();
     const title = el("h2","","Discord+ installed");
     title.id="dp-welcome-title";
     const version = el("span","dp-welcome-version","VERSION " + chrome.runtime.getManifest().version);
