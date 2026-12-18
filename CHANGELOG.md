@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Refined the support ticket creation button and spacing above ticket filters.
 - Fixed support page spacing, responsive ticket layout, empty states and dialog form alignment.
 - Added private support ticket workspace, chat, attachments and administrator status controls.
 - Redesigned privacy information and added a dedicated MIT License page with legal navigation and responsive layouts.

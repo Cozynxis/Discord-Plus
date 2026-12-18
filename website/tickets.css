@@ -30,3 +30,12 @@
 .ticket-dialog form > small { display:block; margin-bottom:12px; }
 .ticket-dialog .ticket-messages { min-height:100px; padding:8px; border:1px solid var(--line); border-radius:12px; }
 @media(max-width:760px){.support-page > section.ticket-workspace{padding:16px}.support-links{grid-template-columns:1fr}.ticket-dialog{padding:16px}.ticket-head{align-items:stretch}.ticket-row .button{width:100%}}
+
+/* Compact ticket creation action and independent filter spacing. */
+.ticket-workspace > .ticket-head:first-child { margin-bottom:18px; align-items:center; }
+#ticket-create { min-height:38px; padding:8px 14px; font-size:13px; font-weight:650; line-height:20px; border-radius:8px; gap:8px; flex-shrink:0; }
+#ticket-create svg { width:16px; height:16px; flex:none; }
+#ticket-create:hover { transform:none; background:#8975f5; }
+.ticket-workspace > .ticket-head:has(#ticket-search) { gap:10px; }
+#ticket-search,#ticket-filter { height:42px; padding:8px 12px; font-size:14px; }
+@media(max-width:480px){.ticket-workspace > .ticket-head:first-child{align-items:flex-start;gap:12px}#ticket-create{width:100%}}
