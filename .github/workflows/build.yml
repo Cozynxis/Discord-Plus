@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       create_release:
-        description: Create GitHub Release
+        description: '📦 Build Extension & Create GitHub Release'
         type: boolean
         default: false
       publish_stores:
