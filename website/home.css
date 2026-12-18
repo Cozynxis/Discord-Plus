@@ -144,3 +144,13 @@
 .sample-action { margin-top:16px;background:var(--preview-accent);color:#171522;border-radius:8px;padding:9px;text-align:center;font-size:13px;font-weight:700; }
 .simple-preview>small { font-size:11px;color:#d0c8df; }
 .home-hero>div { min-width:0; }
+
+.home-faq details { padding:0; overflow:hidden; }
+.home-faq summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px; }
+.home-faq summary::-webkit-details-marker { display:none; }
+.home-faq summary::after { content:""; width:9px; height:9px; border-right:2px solid var(--accent); border-bottom:2px solid var(--accent); transform:rotate(45deg); transition:transform .25s; margin-right:4px; }
+.home-faq details[open] summary::after { transform:rotate(225deg); }
+.home-faq .faq-drop { overflow:hidden; }
+.home-faq .faq-drop p { margin:0; padding:0 18px 18px; }
+.home-faq details[open] { border-color:#65557f; }
+@media(prefers-reduced-motion:reduce){.home-faq summary::after{transition:none}}
