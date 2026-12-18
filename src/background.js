@@ -1,1 +1,1 @@
-chrome.runtime.onInstalled.addListener(({reason})=>{if(reason==="install")chrome.tabs.create({url:chrome.runtime.getURL("src/welcome.html")});});
+chrome.runtime.onInstalled.addListener(async ({reason})=>{if(reason!=="install")return;try{await chrome.action.openPopup();}catch(e){console.info("[Discord+] Open the extension icon to view the welcome popup.",e);}});

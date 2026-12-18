@@ -1,1 +1,1 @@
-document.getElementById("version").textContent="VERSION "+chrome.runtime.getManifest().version;document.getElementById("close").addEventListener("click",()=>window.close());
+document.getElementById("version").textContent="VERSION "+chrome.runtime.getManifest().version;document.getElementById("close").addEventListener("click",()=>window.close());document.getElementById("open-settings").addEventListener("click",async e=>{e.preventDefault();await chrome.tabs.create({url:e.currentTarget.href});window.close();});
