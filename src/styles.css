@@ -38,3 +38,24 @@
 
 #dp-sidebar-entry { margin:0; padding:0; list-style:none; width:100%; }
 #dp-sidebar-entry .dp-side-item { min-height:36px; height:36px; padding:0 8px; border-radius:8px; font-size:14px; line-height:20px; font-weight:500; box-sizing:border-box; }
+
+/* Native-style settings layout, using Discord's live theme tokens. */
+#dp-settings-panel { width:100%; max-width:none; height:100%; min-height:0; flex:1 1 0; padding:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--scrollbar-thin-thumb,#343947) transparent; color:var(--text-default,var(--text-normal,#dbdee1)); font-family:var(--font-primary,inherit); }
+#dp-settings-panel::-webkit-scrollbar { width:8px; }
+#dp-settings-panel::-webkit-scrollbar-thumb { background:var(--scrollbar-thin-thumb,#343947); border:2px solid transparent; background-clip:padding-box; border-radius:8px; }
+.dp-inner { box-sizing:border-box; width:100%; max-width:760px; margin:0 auto; padding:64px 32px 64px; }
+.dp-hero { padding:0 0 24px; border:0; }
+.dp-hero h2 { font-size:24px; line-height:30px; font-weight:600; margin:8px 0; }
+.dp-version { font-size:12px; font-weight:500; color:var(--text-muted,#949ba4); letter-spacing:0; }
+.dp-hero p { font-size:14px; color:var(--text-muted,#949ba4); }
+.dp-section { padding:32px 0; border-top:1px solid var(--border-subtle,var(--background-modifier-accent,#292b36)); }
+.dp-section h3 { font-size:24px; line-height:30px; font-weight:600; margin:0 0 16px; }
+.dp-feature-row,.dp-feature-row:hover { background:transparent; border:0; border-radius:0; margin:0; padding:18px 0; min-height:36px; box-shadow:none; }
+.dp-feature-detail strong { font-size:16px; line-height:20px; font-weight:500; }
+.dp-feature-detail small { font-size:14px; line-height:20px; color:var(--text-muted,#949ba4); }
+.dp-toggle { background:var(--control-secondary-background-default,#555967); }
+.dp-toggle:checked { background:var(--brand-500,#5865f2); }
+.dp-footer { border-top:1px solid var(--border-subtle,#292b36); }
+#dp-sidebar-entry .dp-side-item { font-family:var(--font-primary,inherit); font-size:14px; font-weight:500; }
+.dp-page-active [data-list-item-id^="settings-sidebar___"][aria-selected="true"], .dp-page-active [data-list-item-id^="settings-sidebar___"][class*="selected"] { background:transparent!important; }
+@media(max-width:700px){.dp-inner{padding:32px 24px;}}
