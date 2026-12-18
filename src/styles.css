@@ -85,15 +85,15 @@
 /* Compact personalization layout and remaining native surfaces */
 .dp-inner{padding-top:32px;padding-bottom:36px}.dp-hero{padding-bottom:16px}.dp-personal .dp-section{padding:18px 0}.dp-personal .dp-section h3{font-size:18px;margin-bottom:5px}.dp-description{margin-bottom:12px}.dp-theme-grid{gap:8px;grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}.dp-theme-preview{height:54px}.dp-theme-card{padding:6px}.dp-picker{padding:10px;max-width:300px}.dp-sv{height:110px}.dp-hue{margin:12px 0}.dp-font-sample{padding:10px;margin-top:8px}
 .dp-custom-theme :is(.theme-dark,.theme-light,body,#app-mount){--background-base-lowest:var(--dp-bg3)!important;--background-base-lower:var(--dp-bg2)!important;--background-base-low:var(--dp-bg)!important;--background-surface-high:var(--dp-bg3)!important;--background-surface-higher:var(--dp-bg3)!important;--background-surface-highest:var(--dp-bg3)!important;--background-secondary:var(--dp-bg2)!important;--background-primary:var(--dp-bg)!important;--background-tertiary:var(--dp-bg3)!important;--channeltextarea-background:var(--dp-bg2);--input-background:var(--dp-bg2);--chat-background-default:var(--dp-bg);--app-frame-background:var(--dp-bg3);--background-mod-faint:color-mix(in srgb,var(--dp-bg3),white 4%);--background-mod-subtle:color-mix(in srgb,var(--dp-bg3),white 8%)}
-.dp-custom-theme :is([class^="members_"],[class^="membersWrap_"],[class^="member_"],[class^="channelTextArea_"],[class^="scrollableContainer_"],[class^="nowPlayingColumn_"]){background-color:var(--dp-bg2)!important}
+.dp-custom-theme:not(.dp-gradient-theme) :is([class^="members_"],[class^="membersWrap_"],[class^="member_"],[class^="channelTextArea_"],[class^="scrollableContainer_"],[class^="nowPlayingColumn_"]){background-color:var(--dp-bg2)!important}
 .dp-custom-theme :is([class*="userProfileOuter"],[class*="userProfileInner"]):not([class*="custom-theme"]):not([class*="customTheme"]):not([style*="--profile-gradient"]):not(:is([class*="custom-theme"],[class*="customTheme"],[style*="--profile-gradient"]) *){--profile-gradient-primary-color:var(--dp-bg2);--profile-gradient-secondary-color:var(--dp-bg3);--profile-body-background-color:var(--dp-bg2);--background-floating:var(--dp-bg2)}
 /* Preserve custom profile palettes, including Nitro gradients. */
 .dp-custom-theme :is([class*="custom-theme"],[class*="customTheme"],[style*="--profile-gradient-primary-color"]) :is([class*="userProfileInner"],[class*="userProfileOuter"]){background-color:revert-layer}
 
 /* Persistent palette: apply to theme roots even when Discord swaps focus classes. */
 html.dp-custom-theme,html.dp-custom-theme :is(body,#app-mount,[class*="theme-dark"],[class*="theme-light"]){--background-primary:var(--dp-bg)!important;--background-secondary:var(--dp-bg2)!important;--background-tertiary:var(--dp-bg3)!important;--background-base-lowest:var(--dp-bg3)!important;--background-base-lower:var(--dp-bg2)!important;--background-base-low:var(--dp-bg)!important;--bg-base-primary:var(--dp-bg)!important;--bg-base-secondary:var(--dp-bg2)!important;--bg-base-tertiary:var(--dp-bg3)!important;--chat-background:var(--dp-bg)!important;--chat-background-default:var(--dp-bg)!important;--app-frame-background:var(--dp-bg3)!important}
-html.dp-custom-theme :is([class^="chat_"],[class^="chatContent_"]){background-color:var(--dp-bg)!important}
-html.dp-custom-theme :is([class^="sidebar_"],[class^="membersWrap_"],[class^="members_"],[class^="panels_"]){background-color:var(--dp-bg2)!important}
+html.dp-custom-theme:not(.dp-gradient-theme) :is([class^="chat_"],[class^="chatContent_"]){background-color:var(--dp-bg)!important}
+html.dp-custom-theme:not(.dp-gradient-theme) :is([class^="sidebar_"],[class^="membersWrap_"],[class^="members_"],[class^="panels_"]){background-color:var(--dp-bg2)!important}
 html.dp-custom-accent,html.dp-custom-accent :is(body,#app-mount,[class*="theme-dark"],[class*="theme-light"]){--brand-500:var(--dp-user-accent)!important;--brand-530:color-mix(in srgb,var(--dp-user-accent),black 8%)!important;--brand-560:color-mix(in srgb,var(--dp-user-accent),black 15%)!important;--brand-600:color-mix(in srgb,var(--dp-user-accent),black 24%)!important;--control-brand-background:var(--dp-user-accent)!important;--control-brand-background-default:var(--dp-user-accent)!important;--control-brand-background-hover:color-mix(in srgb,var(--dp-user-accent),white 12%)!important;--control-brand-background-active:color-mix(in srgb,var(--dp-user-accent),black 18%)!important;--button-filled-brand-background:var(--dp-user-accent)!important;--button-filled-brand-background-hover:color-mix(in srgb,var(--dp-user-accent),white 12%)!important;--button-filled-brand-background-active:color-mix(in srgb,var(--dp-user-accent),black 18%)!important;--switch-background-checked:var(--dp-user-accent)!important;--control-switch-background-checked:var(--dp-user-accent)!important}
 
 /* Accent: voice controls use foreground color, not solid button fills. */
@@ -175,7 +175,6 @@ html.dp-custom-accent [role="dialog"] :is(button,[role="button"]):is([class*="co
 .dp-hero{margin-bottom:14px;padding-bottom:14px}
 
 /* Custom theme creator, using the existing palette and accent pipeline. */
-html.dp-gradient-theme [class^="chatContent_"] :is([class^="messagesWrapper_"],[class^="scroller_"],[class^="scrollerContent_"]){background-color:transparent!important}
 .dp-theme-editor{margin-top:10px;padding:12px;border:1px solid var(--border-subtle,#444);border-radius:8px;display:grid;gap:9px;min-width:0}
 .dp-theme-editor[hidden],.dp-theme-editor [hidden]{display:none!important}
 .dp-editor-top,.dp-editor-modes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dp-editor-top strong{flex:1}.dp-editor-top button{font-size:12px}
@@ -184,15 +183,24 @@ html.dp-gradient-theme [class^="chatContent_"] :is([class^="messagesWrapper_"],[
 .dp-editor-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}.dp-editor-color{display:flex;align-items:center;gap:7px;padding:6px;border:0;border-radius:6px;background:var(--background-secondary,#292b31);color:var(--text-default,#eee);font:inherit;font-size:12px;cursor:pointer}.dp-editor-color .dp-swatch{width:22px;height:22px}.dp-editor-picker{width:100%;box-sizing:border-box}.dp-editor-picker .dp-hex{box-sizing:border-box}.dp-editor-direction{display:grid;gap:8px;font-size:12px}.dp-editor-track{height:8px;border-radius:8px;background:var(--background-tertiary,#16161a);position:relative;touch-action:none;cursor:pointer;margin:4px 8px}.dp-editor-track span{position:absolute;top:50%;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;background:var(--brand-500,#5865f2);border:2px solid white;pointer-events:none}
 
 /* One viewport-wide gradient, with restrained translucent structural layers. */
-html.dp-gradient-theme body{background:var(--dp-gradient) fixed!important}
-html.dp-gradient-theme :is(#app-mount,[class^="app_"],[class^="appMount_"],[class^="bg_"],[class^="base_"],[class^="content_"],[class^="chat_"],[class^="chatContent_"],[class^="container_"]:has(>[class^="members_"])){background-color:transparent!important;background-image:none!important}
-html.dp-gradient-theme :is([class^="sidebar_"],[class^="guilds_"],[class^="membersWrap_"],[class^="members_"],[class^="panels_"],[class^="channelTextArea_"],[class^="scrollableContainer_"]){background-color:rgba(0,0,0,.13)!important;background-image:none!important}
-html.dp-gradient-theme [class^="members_"] [class^="member_"]{background-color:transparent!important}
-html.dp-gradient-theme :is([class^="title_"],[class^="toolbar_"],[class^="chat_"] > [class^="container_"]){background-color:rgba(0,0,0,.09)!important}
-html.dp-gradient-theme :is(body,#app-mount,[class*="theme-dark"],[class*="theme-light"]){--text-normal:#f2f3f5!important;--text-default:#f2f3f5!important;--text-muted:#b9bbc6!important;--text-secondary:#c8cad3!important;--channels-default:#c0c2cd!important}
 
 /* Keep settings and overlays on the surface palette, not the chat color. */
 html.dp-custom-editor-theme [role="dialog"]{--background-primary:var(--dp-bg3)!important;--background-base-low:var(--dp-bg3)!important;--bg-base-primary:var(--dp-bg3)!important;--background-surface-high:var(--dp-bg3)!important;--background-secondary:var(--dp-bg2)!important;--background-base-lower:var(--dp-bg2)!important}
 html.dp-custom-editor-theme [role="dialog"] :is([class^="contentBody_"],[class^="contentHeader_"],#dp-panel){background-color:var(--dp-bg3)!important}
 html.dp-custom-editor-theme [role="dialog"] [class^="contentBody_"]{background-image:none!important}
 .dp-theme-editor .dp-editor-direction{margin:2px 0;gap:6px}
+
+/* Single gradient canvas. Structural layers only; never profile or modal internals. */
+html.dp-gradient-theme #app-mount {
+ background:var(--dp-gradient) fixed center / 100vw 100vh no-repeat!important;
+}
+html.dp-gradient-theme #app-mount :is([class^="app_"],[class^="appMount_"],[class^="bg_"],[class^="base_"],[class^="content_"],[class^="container_"],[class^="chat_"],[class^="chatContent_"],[class^="messagesWrapper_"],[class^="scroller_"],[class^="scrollerContent_"],[class^="sidebarList_"],[class^="privateChannels_"],[class^="membersWrap_"],[class^="members_"],[class^="member_"]):not(:is([role="dialog"],[role="menu"],[class*="userProfile"],[class*="profile"],[class*="popout"],[class*="embed"],[class*="message_"],[class*="layerContainer_"]) *):not(:is([role="dialog"],[role="menu"])) {
+ background-color:transparent!important;
+ background-image:none!important;
+}
+html.dp-gradient-theme #app-mount :is([class^="sidebar_"],[class^="guilds_"],[class^="panels_"],[class^="channelTextArea_"],[class^="scrollableContainer_"],[class^="title_"],[class^="toolbar_"]):not(:is([role="dialog"],[role="menu"],[class*="userProfile"],[class*="popout"]) *) {
+ background-color:rgba(0,0,0,.14)!important;
+ background-image:none!important;
+}
+html.dp-gradient-theme #app-mount [class^="members_"] [class^="member_"]:hover{background-color:rgba(255,255,255,.07)!important}
+html.dp-gradient-theme #app-mount [role="dialog"]{background-color:var(--dp-bg3)!important}
