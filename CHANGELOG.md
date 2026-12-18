@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Fixed guest chat initialization when optional admin controls are missing and refreshed the chat script cache.
 - Fixed staff message alignment using server-assigned sender roles and repaired chat presence permissions.
 - Added custom message actions, inline editing and confirmed deletion for support messages.
 - Added support chat read receipts, animated typing indicators and explicit staff/requester alignment.
