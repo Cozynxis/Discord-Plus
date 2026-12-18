@@ -3,6 +3,7 @@
   "use strict";
   if (window.__discordPlusLoaded) return;
   window.__discordPlusLoaded = true;
+  const extensionVersion = chrome.runtime.getManifest().version;
   const defaults = {theme:"Default",accent:"",font:"Default"};
   const names = {};
   const state = { ...defaults };
@@ -106,7 +107,7 @@
     }
   }
   function renderPanel() {
-    if (!activeTab) return;
+    if (!activeTab || !chrome.runtime?.id) return;
     const target = getContentParent();
     if (!target) { closePanel(); return; }
     document.getElementById("dp-settings-panel")?.remove();
@@ -114,7 +115,7 @@
     const panel = el("section", "dp-panel");
     panel.id = "dp-settings-panel";
     const header = el("header", "dp-hero");
-    header.append(el("span", "dp-version", "VERSION " + chrome.runtime.getManifest().version), el("h2", "", section), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
+    header.append(el("span", "dp-version", "VERSION " + extensionVersion), el("h2", "", section), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
     panel.append(header);
     const overview = el("section", "dp-section");
     overview.append(el("h3", "", "Welcome to Discord+"), el("p", "", "New features will appear here as they are added."));
@@ -126,6 +127,7 @@
     selectTab(true);
   }
   function patchSettings() {
+    if (!chrome.runtime?.id) { observer.disconnect(); closePanel(); document.getElementById("dp-sidebar-entry")?.remove(); return; }
     if (internalUpdate) return;
     internalUpdate = true;
     try {
