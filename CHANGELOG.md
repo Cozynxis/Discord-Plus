@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Fixed staff message alignment using server-assigned sender roles and repaired chat presence permissions.
 - Added custom message actions, inline editing and confirmed deletion for support messages.
 - Added support chat read receipts, animated typing indicators and explicit staff/requester alignment.
 - Added admin ticket priorities, priority filtering and priority sorting.
