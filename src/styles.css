@@ -190,20 +190,24 @@ html.dp-custom-editor-theme [role="dialog"] :is([class^="contentBody_"],[class^=
 html.dp-custom-editor-theme [role="dialog"] [class^="contentBody_"]{background-image:none!important}
 .dp-theme-editor .dp-editor-direction{margin:2px 0;gap:6px}
 
-/* Single gradient canvas. Structural layers only; never profile or modal internals. */
-html.dp-gradient-theme #app-mount {
+/* Gradient only on explicitly identified workspace panels. No generic container or content selectors. */
+html.dp-gradient-theme #app-mount [class^="chat_"]:has([class^="chatContent_"]) {
  background:var(--dp-gradient) fixed center / 100vw 100vh no-repeat!important;
 }
-html.dp-gradient-theme #app-mount :is([class^="app_"],[class^="appMount_"],[class^="bg_"],[class^="base_"],[class^="content_"],[class^="container_"],[class^="chat_"],[class^="chatContent_"],[class^="messagesWrapper_"],[class^="scroller_"],[class^="scrollerContent_"],[class^="sidebarList_"],[class^="privateChannels_"],[class^="membersWrap_"],[class^="members_"],[class^="member_"]):not(:is([role="dialog"],[role="menu"],[class*="userProfile"],[class*="profile"],[class*="popout"],[class*="embed"],[class*="message_"],[class*="layerContainer_"]) *):not(:is([role="dialog"],[role="menu"])) {
+html.dp-gradient-theme #app-mount [class^="chat_"] [class^="chatContent_"],
+html.dp-gradient-theme #app-mount [class^="chatContent_"] [class^="messagesWrapper_"],
+html.dp-gradient-theme #app-mount [class^="messagesWrapper_"] > [class^="scroller_"],
+html.dp-gradient-theme #app-mount [class^="messagesWrapper_"] [class^="scrollerContent_"] {
  background-color:transparent!important;
  background-image:none!important;
 }
-html.dp-gradient-theme #app-mount :is([class^="sidebar_"],[class^="guilds_"],[class^="panels_"],[class^="channelTextArea_"],[class^="scrollableContainer_"],[class^="title_"],[class^="toolbar_"]):not(:is([role="dialog"],[role="menu"],[class*="userProfile"],[class*="popout"]) *) {
- background-color:rgba(0,0,0,.14)!important;
- background-image:none!important;
+html.dp-gradient-theme #app-mount :is([class^="sidebar_"],[class^="guilds_"],[class^="membersWrap_"],[class^="members_"]):not(:is([role="dialog"],[role="menu"],[class*="popout"]) *) {
+ background:var(--dp-gradient) fixed center / 100vw 100vh no-repeat!important;
 }
+html.dp-gradient-theme #app-mount [class^="members_"] [class^="member_"]{background-color:transparent!important}
 html.dp-gradient-theme #app-mount [class^="members_"] [class^="member_"]:hover{background-color:rgba(255,255,255,.07)!important}
-html.dp-gradient-theme #app-mount [role="dialog"]{background-color:var(--dp-bg3)!important}
+.dp-theme-editor .dp-editor-track{background:rgba(127,127,127,.45)!important}
+.dp-theme-editor .dp-editor-picker[hidden]{display:none!important}
 
 /* Solid creator: coherent derived surfaces without changing the selected palette. */
 html.dp-custom-editor-theme:not(.dp-gradient-theme) {
