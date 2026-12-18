@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Added private support ticket workspace, chat, attachments and administrator status controls.
 - Redesigned privacy information and added a dedicated MIT License page with legal navigation and responsive layouts.
 - Added animated homepage FAQ dropdowns and a custom GitHub Pages 404 page with recovery navigation.
 - Refined compact idea cards and added clickable post detail dialogs with full descriptions, attachments and discussion.

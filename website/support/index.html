@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="community.css">
-</head>
+<link rel="stylesheet" href="tickets.css"></head>
 <body>
   <header>
     <nav class="wrap">
@@ -24,7 +24,7 @@
   <main class="wrap community-page">
     <div class="eyebrow">HELP CENTER</div>
     <h1>How can we help?</h1>
-    <div class="cards">
+    <section class="panel ticket-workspace" id="ticket-workspace"><div class="ticket-head"><h2>Support tickets</h2><button class="button primary" id="ticket-create">Create support ticket</button></div><p id="ticket-notice" role="status"></p><div class="ticket-head"><input id="ticket-search" placeholder="Search tickets"><select id="ticket-filter"><option value="">All statuses</option><option>Opened</option><option>Closed</option></select></div><div id="ticket-list"></div></section><dialog id="ticket-dialog" class="panel ticket-dialog"><div id="ticket-body"></div></dialog><div class="cards">
       <article><h3>Report a bug</h3><p>Tell us what happened and how to reproduce it. Remove private information from screenshots.</p><a class="button" href="https://github.com/Cozynxis/Discord-Plus/issues">GitHub issues</a></article>
       <article><h3>Suggest a feature</h3><p>Post a suggestion without creating an account.</p><a class="button" href="/Discord-Plus/ideas/">Idea Board</a></article>
       <article><h3>Follow development</h3><p>Check the status of community suggestions.</p><a class="button" href="/Discord-Plus/roadmap/">Roadmap</a></article>
@@ -41,5 +41,5 @@
   </main>
   <footer class="wrap"><span>Discord+ · Independent project</span><a href="/Discord-Plus/privacy/">Community privacy</a> <a href="/Discord-Plus/license/">License</a></footer>
 
-</body>
+<script type="module" src="tickets.js"></script></body>
 </html>
