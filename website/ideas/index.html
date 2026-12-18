@@ -92,7 +92,28 @@
     dialog[open] { animation:community-enter .2s ease both; }
     @keyframes community-enter { from { opacity:0; transform:translateY(8px) scale(.99); } to { opacity:1; transform:none; } }
     @media(prefers-reduced-motion:reduce) { .idea-card,dialog[open] { animation:none; } }
-  .idea-card { display:grid;grid-template-columns:48px minmax(0,1fr);gap:15px;padding:15px;background:#171720;align-items:start; } .idea-content {min-width:0;} .idea-card h3 {font-size:16px;margin:5px 0;} .idea-card p {font-size:14px;margin:5px 0 10px;} .idea-status {border:0;background:none;padding:0;} .idea-status::before {content:"●";margin-right:5px;} .idea-footer {display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;gap:8px;} .idea-toggle {background:transparent;border:0;padding:5px;} .idea-content details {font-size:12px;color:var(--accent);margin:8px 0;} .ideas-filters select {width:auto;max-width:100%;} </style>
+  .idea-card { display:grid;grid-template-columns:48px minmax(0,1fr);gap:15px;padding:15px;background:#171720;align-items:start; } .idea-content {min-width:0;} .idea-card h3 {font-size:16px;margin:5px 0;} .idea-card p {font-size:14px;margin:5px 0 10px;} .idea-status {border:0;background:none;padding:0;} .idea-status::before {content:"●";margin-right:5px;} .idea-footer {display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;gap:8px;} .idea-toggle {background:transparent;border:0;padding:5px;} .idea-content details {font-size:12px;color:var(--accent);margin:8px 0;} .ideas-filters select {width:auto;max-width:100%;} 
+.clickable-post {cursor:pointer;padding:14px 16px;gap:14px;border-radius:12px;transition:background .18s,border-color .18s; }
+.clickable-post:hover {background:#20202c;border-color:#514963;}
+.post-title {display:block;text-align:left;background:none;border:0;color:inherit;font:inherit;font-size:16px;font-weight:700;padding:0;margin:5px 0;cursor:pointer;}
+.post-excerpt {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+.post-actions {display:flex;align-items:center;gap:12px;}
+.post-comments {display:inline-flex;align-items:center;gap:6px;border:0;background:#ffffff08;color:#b9b3d0;border-radius:7px;padding:6px 9px;cursor:pointer;}
+.post-comments:hover {background:#ffffff15;color:white;}
+.post-attachment-count {font-size:11px;}
+.post-detail {width:min(720px,92vw);max-height:85dvh;overflow:auto;box-sizing:border-box;margin:auto;padding:24px;color:var(--text);background:var(--panel);}
+.post-detail::backdrop {background:#080811b8;backdrop-filter:blur(5px);}
+.detail-header,.detail-heading {display:flex;align-items:center;gap:14px;}
+.detail-header {justify-content:space-between;margin-bottom:12px;}
+.detail-close {background:#ffffff0b;border:1px solid var(--line);border-radius:8px;color:inherit;font-size:24px;cursor:pointer;width:34px;height:34px;}
+.detail-heading h2 {margin:0;overflow-wrap:anywhere;}
+.detail-meta {font-size:12px;color:var(--muted);}
+.detail-description {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;}
+.detail-gallery {display:grid;gap:12px;}
+.detail-gallery img {width:100%;max-height:440px;object-fit:contain;background:#101018;border-radius:10px;}
+.detail-discussion {border-top:1px solid var(--line);padding-top:18px;margin-top:24px;}
+@media(max-width:550px){.post-detail{padding:16px}.post-actions{gap:5px}.idea-footer{flex-wrap:wrap}}
+</style>
 </head>
 <body>
   <header>
@@ -302,49 +323,70 @@
       return new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
     }
 
+    const detail = document.createElement("dialog");
+    detail.className = "ideas-panel post-detail";
+    detail.setAttribute("aria-label","Idea details");
+    document.body.append(detail);
+    detail.addEventListener("click", e => { if(e.target===detail) detail.close(); });
+    detail.addEventListener("close",render);
+    function statusLabel(idea) {
+      const status=statuses.find(item=>item.id===idea.status_id);
+      const tag=node("span",status?.name||"Open","idea-status");
+      tag.style.color=/^#[\da-fA-F]{6}$/.test(status?.color||"")?status.color:"#a99aff";
+      return tag;
+    }
+    function commentIcon(button) {
+      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      svg.setAttribute("viewBox","0 0 24 24");
+      svg.setAttribute("width","17");svg.setAttribute("height","17");
+      svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");
+      svg.setAttribute("aria-hidden","true");
+      const path=document.createElementNS(svg.namespaceURI,"path");
+      path.setAttribute("d","M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z");
+      svg.append(path);button.prepend(svg);
+    }
+    async function openPost(idea) {
+      detail.replaceChildren();
+      const header=node("div",undefined,"detail-header");
+      const close=node("button","×","detail-close");close.type="button";close.setAttribute("aria-label","Close idea");
+      close.addEventListener("click",()=>detail.close());
+      header.append(statusLabel(idea),close);
+      const heading=node("div",undefined,"detail-heading");
+      heading.append(voteButton(idea),node("h2",idea.title));
+      detail.append(header,heading,node("p","Anonymous · "+dateString(idea.created_at),"detail-meta"),node("p",idea.description,"detail-description"));
+      const images=(idea.image_attachments||[]).filter(validAttachment);
+      if(images.length){
+        detail.append(node("h3","Attachments"));
+        const gallery=node("div",undefined,"detail-gallery");
+        for(const src of images){const img=node("img");img.src=src;img.alt="Idea attachment";gallery.append(img);}
+        detail.append(gallery);
+      }
+      detail.append(node("h3","Discussion","detail-discussion"));
+      const area=node("div",undefined,"idea-comments");
+      detail.append(area);
+      if(!detail.open)detail.showModal();
+      await loadComments(idea,area);
+    }
     function render() {
       list.replaceChildren();
-      const query = search.value.trim().toLowerCase();
-      const visible = ideas.filter((idea) => {
-        return (!filter.value || idea.status_id === filter.value)
-          && (!query || (idea.title + " " + idea.description).toLowerCase().includes(query));
-      });
-
+      const query=search.value.trim().toLowerCase();
+      const visible=ideas.filter(idea=>(!filter.value||idea.status_id===filter.value)&&(!query||(idea.title+" "+idea.description).toLowerCase().includes(query)));
       const sort=document.querySelector("#idea-sort").value;
       visible.sort((a,b)=>sort==="popular"?(b.votes||0)-(a.votes||0):sort==="old"?new Date(a.created_at)-new Date(b.created_at):new Date(b.created_at)-new Date(a.created_at));
-      if (!visible.length) {
-        list.append(node("div", "No ideas found. Be the first to suggest something!", "ideas-empty"));
-        return;
-      }
-
-      for (const idea of visible) {
-        const card = node("article", undefined, "idea-card");
-        const meta = node("div", undefined, "idea-meta");
-        const status = statuses.find((item) => item.id === idea.status_id);
-        const statusTag = node("span", status?.name || "Open", "idea-status");
-        statusTag.style.color = /^#[\da-fA-F]{6}$/.test(status?.color || "") ? status.color : "#a99aff";
-        meta.append(statusTag);
-        if (idea.locked) meta.append(node("span", "Comments closed"));
+      if(!visible.length){list.append(node("div","No ideas found.","ideas-empty"));return;}
+      for(const idea of visible){
+        const card=node("article",undefined,"idea-card clickable-post");
         const content=node("div",undefined,"idea-content");
+        const title=node("button",idea.title,"post-title");title.type="button";title.addEventListener("click",()=>openPost(idea));
+        content.append(statusLabel(idea),title,node("p",idea.description,"post-excerpt"));
+        const footer=node("div",undefined,"idea-footer");
+        const info=node("span","Anonymous · "+dateString(idea.created_at));
+        const actions=node("div",undefined,"post-actions");
+        if(idea.image_attachments?.length)actions.append(node("span",idea.image_attachments.length+" images","post-attachment-count"));
+        const comments=node("button",String(idea.comments??"—"),"post-comments");comments.type="button";comments.setAttribute("aria-label","Open comments");commentIcon(comments);comments.addEventListener("click",()=>openPost(idea));
+        actions.append(comments);footer.append(info,actions);content.append(footer);
         card.append(voteButton(idea),content);
-        content.append(meta,node("h3",idea.title),node("p",idea.description));
-        const gallery = node("div", undefined, "image-grid");
-        for (const src of (idea.image_attachments || []).filter(validAttachment)) {
-          const img = node("img"); img.src = src; img.alt = "Idea attachment"; img.loading = "lazy"; gallery.append(img);
-        }
-        if (gallery.childNodes.length) { const details=node("details");details.append(node("summary",gallery.childNodes.length+" image attachments"),gallery);content.append(details); }
-        const toggle = node("button", "▤ "+(idea.comments??"—"), "idea-toggle");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.type = "button";
-        const commentsArea = node("div", undefined, "idea-comments");
-        commentsArea.hidden = true;
-        toggle.addEventListener("click", async () => {
-          commentsArea.hidden = !commentsArea.hidden;
-          toggle.textContent = commentsArea.hidden ? "▤ "+(idea.comments??"—") : "Hide comments";
-          toggle.setAttribute("aria-expanded", String(!commentsArea.hidden));
-          if (!commentsArea.hidden) await loadComments(idea, commentsArea);
-        });
-        const footer=node("div",undefined,"idea-footer");footer.append(node("span","Anonymous · "+dateString(idea.created_at)),toggle);content.append(footer,commentsArea);
+        card.addEventListener("click",e=>{if(!e.target.closest("button,a,input"))openPost(idea);});
         list.append(card);
       }
     }

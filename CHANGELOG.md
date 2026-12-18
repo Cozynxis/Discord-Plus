@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Refined compact idea cards and added clickable post detail dialogs with full descriptions, attachments and discussion.
 - Simplified the homepage theme preview into a compact interactive color picker and removed the text-size slider.
 - Added retractable community upvotes, shared roadmap counts, popularity sorting and compact idea cards with comment counts.
 - Expanded homepage with interactive theme, accent and text-size previews, feature cards, FAQ and entrance animations.
