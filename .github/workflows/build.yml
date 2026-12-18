@@ -32,7 +32,7 @@ jobs:
           node -e 'const m=require("./manifest.json"); if(m.manifest_version!==3) throw Error("Invalid manifest"); for(const s of m.content_scripts) for(const p of [...s.js,...s.css]) require("fs").accessSync(p)'
           echo "version=$(node -p 'require("./manifest.json").version')" >> "$GITHUB_OUTPUT"
           mkdir -p dist
-          zip -r dist/chromium.zip manifest.json src
+          zip -r dist/chromium.zip manifest.json src assets
       - uses: actions/upload-artifact@v4
         with:
           name: DiscordPlus-Chromium
