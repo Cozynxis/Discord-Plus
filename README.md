@@ -1,57 +1,77 @@
+<div align="center">
+
+<img src="assets/icons/icon-128.png" width="100" alt="Discord+ logo">
+
 # Discord+
 
-Discord+ adds customization and quality-of-life features to **Discord Web in Google Chrome**.
+**More features. More personalization. Your Discord.**
 
-> Independent community-made Chrome extension. Not affiliated with Discord. It does not provide Discord Nitro features or bypass Discord restrictions.
+![Version](https://img.shields.io/badge/version-BetaV1.0-8b5cf6?style=flat-square)
+![Chrome](https://img.shields.io/badge/Google%20Chrome-supported-4285F4?style=flat-square&logo=googlechrome&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)
+![Status](https://img.shields.io/badge/status-public%20beta-f59e0b?style=flat-square)
 
-## v0.1.0
+<img src="assets/icons/Banner.jpeg" width="760" alt="Discord+ banner">
 
-- **Discord+ Settings** entry within the existing Discord User Settings navigation.
-- A native-looking settings page with on/off toggles and automatic storage.
-- Compact message spacing.
-- Option to hide the composer gift button (where supported by Discord's current markup).
-- Reduced animation option.
-- Rounded menus and dialogs.
-- Custom accent color for the Discord+ interface.
+[Features](#features) · [Installation](#installation) · [Support](#support) · [Privacy](PRIVACY.md)
 
-## Installation (development)
+</div>
 
-1. Download this repository as ZIP and unzip it, or clone it.
-2. Open `chrome://extensions` in Google Chrome.
-3. Enable **Developer mode**.
-4. Click **Load unpacked** and select the folder containing `manifest.json`.
-5. Open **https://discord.com/app** or **https://discord.com/channels/@me** and refresh.
-6. Open Discord **User Settings** (gear icon). Click **Discord+ Settings** in the sidebar.
+## ✨ About Discord+
 
-There is no build process, Node.js installation or external dependency.
+Discord+ is a free browser extension that enhances Discord Web with additional features, personalization options and quality-of-life improvements. Everything is integrated directly into Discord's existing settings.
 
-## File layout
+## 🎨 Features
 
-```text
-Discord-/
-├── manifest.json
-├── src/
-│   ├── content.js
-│   └── styles.css
-├── README.md
-└── .gitignore
-```
+| Feature | Description |
+| --- | --- |
+| 🌙 Theme presets | Choose from Midnight, Amethyst, Ocean, Forest, Graphite and more. |
+| 🖌️ Theme Creator | Create your own solid or gradient theme with custom colors. |
+| 🌈 Accent colors | Personalize supported buttons, icons and interface accents. |
+| ☀️ Brightness | Fine-tune the appearance of your custom theme. |
+| 🔤 Fonts | Choose a font that suits your preferences. |
+| ⚙️ Integrated settings | Manage Discord+ directly inside Discord User Settings. |
+| 💾 Saved preferences | Keep your customization settings across browser sessions. |
+| 📋 What's New | Explore updates and release notes from the Overview page. |
 
-## Privacy and permissions
+## 🚀 Installation
 
-Only `storage` permission is requested to save preferences through `chrome.storage.sync`. The extension runs only on Discord Web paths and does not read tokens, send messages, communicate with third-party servers or collect analytics. Settings are synced using Chrome's storage mechanism when available.
+Discord+ is designed for **Google Chrome** and **Discord Web**.
 
-## Important compatibility note
+The first public beta has been submitted to the Chrome Web Store for review. The store link will be added once available.
 
-Discord is a dynamically rendered app and can change its settings markup at any time. The integration uses DOM observation and scoped CSS and may require selector updates after Discord releases. Features are best-effort, and the extension has **not** yet been manually verified against the current live Discord UI. If the Discord+ entry does not show, please file a GitHub issue with a screenshot and the browser console warning.
+Once installed:
 
-## Roadmap
+1. Open [Discord Web](https://discord.com/app).
+2. Open User Settings.
+3. Select **Discord+** in the sidebar.
+4. Explore Personalization and make Discord your own.
 
-- More settings categories and standalone modular feature files.
-- Automatic light/dark theme improvements.
-- Additional chat quality-of-life options.
-- UI compatibility fixes as Discord evolves.
+No Discord Nitro subscription is required.
 
-## Development
+## 🧪 Public beta
 
-Edit the scripts, then visit `chrome://extensions`, click **Reload** and refresh your Discord tab. Do not copy Discord authentication tokens or use private Discord APIs.
+Discord+ is currently in beta. New features and improvements are planned. Some visual features may need adjustments when Discord updates its website.
+
+## 🔒 Privacy
+
+Discord+ uses Chrome storage to remember customization preferences. Read our [Privacy Policy](PRIVACY.md) for details.
+
+## 💬 Support
+
+- [Report a bug or suggest a feature](https://github.com/Cozynxis/Discord-/issues)
+- [View the project](https://github.com/Cozynxis/Discord-)
+
+## 📄 License
+
+Released under the [MIT License](LICENSE.md).
+
+---
+
+<div align="center">
+
+**Made by [Cozynxis](https://github.com/Cozynxis)**
+
+Discord+ is an independent community project and is not affiliated with, endorsed by, or sponsored by Discord.
+
+</div>
