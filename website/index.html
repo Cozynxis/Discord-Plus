@@ -1,219 +1,60 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="description" content="Make Discord Web your own with Discord+.">
-    <title>Discord+ — Your Discord, your way</title>
-    <link rel="icon" href="assets/icon.png">
-    <link rel="stylesheet" href="style.css">
-  </head>
-  <body>
-    <header>
-      <nav class="wrap">
-        <a class="brand" href="#home">
-        <img src="assets/icon.png" alt="">Discord+</a>
-        <div class="navlinks">
-          <a href="ideas.html">Idea Board</a>
-          <a href="#features">Features</a>
-          <a href="#setup">Getting started</a>
-          <a href="#changelog">Changelog</a>
-          <a href="roadmap.html">Roadmap</a>
-          <a href="support.html">Support</a>
-          <a href="admin.html">Admin</a>
-          <a href="https://github.com/Cozynxis/Discord-Plus">GitHub ↗</a>
-        </div>
-      </nav>
-    </header>
-    <main id="home" class="wrap">
-      <section class="hero">
-        <div>
-          <span class="pill">PUBLIC BETA · V1.0</span>
-          <h1>Your Discord.<br>
-          <em>Your way.</em>
-        </h1>
-        <p>Make Discord Web feel like your own. Discover custom themes, gradients, colors and more, right inside your settings.</p>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Personalize Discord Web with Discord+.">
+  <title>Discord+ · Home</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="community.css">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="index.html"><img src="assets/icon.png" alt="">Discord+</a>
+      <div class="navlinks">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="ideas.html">Idea Board</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="support.html">Support</a>
+      </div>
+    </nav>
+  </header>
+  <main class="wrap home-page">
+    <section class="home-hero">
+      <div>
+        <span class="pill">PUBLIC BETA · V1.0</span>
+        <h1>Your Discord.<br><em>Your way.</em></h1>
+        <p>Personalize Discord Web with custom themes, gradients, accent colors and fonts. Make your everyday experience yours.</p>
         <div class="actions">
           <a class="button primary" href="https://chromewebstore.google.com/search/Discord%2B">Chrome Web Store ↗</a>
-          <a class="button" href="ideas.html">Explore Idea Board →</a>
+          <a class="button" href="ideas.html">Explore ideas</a>
         </div>
-        <small>Chrome release submitted for review · Edge and Firefox coming soon</small>
+        <small>Chrome beta submitted for review.</small>
       </div>
-      <div class="preview" aria-label="Illustrative theme preview">
-        <div class="preview-top">
-          <i>
-        </i>
-        <i>
-      </i>
-      <i>
-    </i>
-    <span>Discord+ · Personalization</span>
-  </div>
-  <div class="preview-body">
-    <img src="assets/icon.png" alt="Discord+">
-    <h2>Make it yours.</h2>
-    <div class="swatches" role="group" aria-label="Preview theme">
-      <button type="button" data-theme="amethyst" aria-label="Amethyst" aria-pressed="true">
-    </button>
-    <button type="button" data-theme="ocean" aria-label="Ocean" aria-pressed="false">
-  </button>
-  <button type="button" data-theme="gradient" aria-label="Gradient" aria-pressed="false">
-</button>
-</div>
-<div class="mockline">
-</div>
-<div class="mockline short">
-</div>
-<div class="mockbutton" id="preview-label">Amethyst</div>
-<small>Choose a color to preview a theme.</small>
-</div>
-</div>
-</section>
-<section id="community-board" style="padding:24px 0 40px">
-  <div class="release">
-    <div class="eyebrow">COMMUNITY</div>
-    <h2>Help shape Discord+</h2>
-    <p>Suggest new features, explore community ideas and join the discussion. No account required.</p>
-    <a class="button primary" href="ideas.html" style="display:inline-block;color:white">Visit the Idea Board →</a>
-  </div>
-</section>
-<section id="features">
-  <div class="eyebrow">PERSONALIZATION</div>
-  <h2>Personalization features</h2>
-  <div class="cards">
-    <article>
-      <span class="feature-icon">◈</span>
-      <h3>Theme presets</h3>
-      <p>Switch between Midnight, Amethyst, Ocean, Forest and more.</p>
-    </article>
-    <article>
-      <span class="feature-icon">◐</span>
-      <h3>Theme Creator</h3>
-      <p>Create solid or gradient themes with your own colors and brightness.</p>
-    </article>
-    <article>
-      <span class="feature-icon">✦</span>
-      <h3>Accent colors</h3>
-      <p>Give supported buttons and icons a personal touch.</p>
-    </article>
-    <article>
-      <span class="feature-icon">Aa</span>
-      <h3>Custom fonts</h3>
-      <p>Choose the typography that suits your Discord.</p>
-    </article>
-    <article>
-      <span class="feature-icon">⚙</span>
-      <h3>Integrated settings</h3>
-      <p>Find Discord+ directly inside Discord User Settings.</p>
-    </article>
-    <article>
-      <span class="feature-icon">✓</span>
-      <h3>Saved preferences</h3>
-      <p>Your choices are remembered across browser sessions.</p>
-    </article>
-  </div>
-</section>
-<section id="setup">
-  <div class="eyebrow">GETTING STARTED</div>
-  <h2>How to use Discord+</h2>
-  <div class="cards steps">
-    <article>
-      <span class="feature-icon">1</span>
-      <h3>Install</h3>
-      <p>Add Discord+ to Chrome once the store release is available.</p>
-    </article>
-    <article>
-      <span class="feature-icon">2</span>
-      <h3>Open Discord</h3>
-      <p>Visit Discord Web and open User Settings.</p>
-    </article>
-    <article>
-      <span class="feature-icon">3</span>
-      <h3>Personalize</h3>
-      <p>Open Discord+ and choose Personalization. Changes are saved automatically.</p>
-    </article>
-  </div>
-</section>
-<section id="changelog">
-  <div class="eyebrow">WHAT'S NEW</div>
-  <h2>Changelog</h2>
-  <div class="release-toolbar">
-    <label for="release-filter">Show</label>
-    <select id="release-filter">
-      <option value="all">All changes</option>
-      <option value="released">Released versions</option>
-      <option value="unreleased">Unreleased</option>
-    </select>
-    <a href="https://github.com/Cozynxis/Discord-Plus/blob/main/CHANGELOG.md">View on GitHub ↗</a>
-  </div>
-  <div id="releases" class="release" aria-live="polite">
-    <h3>BetaV1.0</h3>
-    <p>First public beta — custom themes, gradients, accent colors and fonts.</p>
-    <a href="https://github.com/Cozynxis/Discord-Plus/blob/main/CHANGELOG.md">Read the full changelog ↗</a>
-  </div>
-</section>
-<section id="roadmap">
-  <div class="eyebrow">LOOKING AHEAD</div>
-  <h2>Browser support</h2>
-  <div class="cards browsers">
-    <article>
-      <h3>Google Chrome</h3>
-      <span class="pill">In review</span>
-      <p>Our first public beta.</p>
-    </article>
-    <article>
-      <h3>Microsoft Edge</h3>
-      <span class="pill muted">Soon</span>
-      <p>Planned browser support.</p>
-    </article>
-    <article>
-      <h3>Firefox</h3>
-      <span class="pill muted">Soon</span>
-      <p>Planned browser support.</p>
-    </article>
-  </div>
-</section>
-<section id="faq">
-  <div class="eyebrow">HELP</div>
-  <h2>Frequently asked questions</h2>
-  <div class="faq">
-    <details>
-      <summary>Do I need Discord Nitro?</summary>
-      <p>No. Discord+ personalization features are available without Nitro.</p>
-    </details>
-    <details>
-      <summary>Does Discord+ work in the desktop app?</summary>
-      <p>No. The current extension is designed for Discord Web in Chrome.</p>
-    </details>
-    <details>
-      <summary>Where are my settings stored?</summary>
-      <p>Personalization preferences are stored using Chrome extension storage. See our privacy policy for details.</p>
-    </details>
-    <details>
-      <summary>How can I suggest a feature?</summary>
-      <p>Visit our <a href="ideas.html">Idea Board</a> to suggest features and discuss ideas without an account.</p>
-    </details>
-  </div>
-</section>
-<section class="community">
-  <h2>Support and contributions</h2>
-  <p>Have an idea or found a bug? Help shape the future of Discord+.</p>
-  <div class="actions">
-    <a class="button primary" href="ideas.html">Open Idea Board →</a>
-    <a class="button" href="https://github.com/Cozynxis/Discord-Plus/issues">Report a bug ↗</a>
-    <a class="button" href="https://github.com/Cozynxis/Discord-Plus/blob/main/CONTRIBUTING.md">Contribute ↗</a>
-  </div>
-</section>
-</main>
-<footer class="wrap">
-  <div>Discord+ · Made by <a href="https://github.com/Cozynxis">Cozynxis</a>
-  <p>Independent project. Not affiliated with Discord.</p>
-</div>
-<div>
-  <a href="https://github.com/Cozynxis/Discord-Plus/blob/main/PRIVACY.md">Extension privacy</a> · <a href="privacy.html">Community privacy</a> · <a href="https://github.com/Cozynxis/Discord-Plus/blob/main/LICENSE.md">MIT License</a>
-</div>
-</footer>
-<script src="site.js" defer>
-</script>
+      <div class="home-preview">
+        <div class="preview-top"><i></i><i></i><i></i><span>Discord+ · Personalization</span></div>
+        <div class="home-preview-body">
+          <img src="assets/icon.png" alt="">
+          <h2>Make it yours.</h2>
+          <div class="home-swatches"><span></span><span></span><span></span></div>
+          <div class="mockline"></div>
+          <div class="mockline short"></div>
+          <div class="mockbutton">Personalization</div>
+        </div>
+      </div>
+    </section>
+    <div class="home-links">
+      <a class="home-card" href="ideas.html"><span class="feature-icon">✦</span><h3>Idea Board</h3><p>Share suggestions and join the discussion without an account.</p><span class="home-arrow">Explore ideas →</span></a>
+      <a class="home-card" href="roadmap.html"><span class="feature-icon">◈</span><h3>Roadmap</h3><p>See accepted ideas, upcoming features and development progress.</p><span class="home-arrow">View roadmap →</span></a>
+      <a class="home-card" href="support.html"><span class="feature-icon">?</span><h3>Support</h3><p>Find answers, get help and report issues.</p><span class="home-arrow">Get help →</span></a>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>Discord+ · Independent project, not affiliated with Discord.</span>
+    <div class="footer-links"><a href="privacy.html">Privacy</a><a href="https://github.com/Cozynxis/Discord-Plus">GitHub</a><a href="admin.html">Admin</a></div>
+  </footer>
 </body>
 </html>

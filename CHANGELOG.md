@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Replaced the long homepage with a compact landing page and unified Home, Idea Board, Roadmap and Support navigation.
 - Added separate Roadmap, Support, Community Privacy and Admin pages with shared Supabase integration and moderation controls.
 - Added the community Idea Board and linked it from the homepage navigation, hero and support section.
 - Separated website deployments from extension builds and updated Chrome publishing to API v2.
