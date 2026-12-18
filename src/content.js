@@ -22,18 +22,26 @@
     if (text !== undefined) n.textContent = text;
     return n;
   };
-  function findSidebar() {
-    // Look for settings-only menu landmarks, never the channel/server sidebar.
-    const lists = document.querySelectorAll('[class*="sidebarRegion"] [class*="sidebar"], [class*="standardSidebarView"] [class*="sidebar"], [aria-label="User Settings"] nav, [aria-label="Gebruikersinstellingen"] nav');
-    for (const list of lists) {
-      if (list.querySelector('[role="tab"], [class*="item"]')) return list;
+  function findAccount() {
+    const labels = [...document.querySelectorAll('button, [role="button"], [role="tab"], [role="treeitem"], [role="menuitem"], a, span, div')];
+    for (const node of labels) {
+      if (!/^(account|my account|mijn account)$/i.test(node.textContent.trim()) || !node.getClientRects().length) continue;
+      const item = node.closest('button,[role="button"],[role="tab"],[role="treeitem"],[role="menuitem"],a,[class*="navItem"],[class*="item"]') || node;
+      for(let p=item.parentElement;p && p!==document.body;p=p.parentElement) {
+        const t=p.textContent || "";
+        if (/data en privacy|data & privacy|data and privacy|privacy & safety|berichtmachtigingen|notifications|meldingen/i.test(t) && /nitro|facturatie|billing|accountinfo|account information/i.test(t) && p.getBoundingClientRect().width < 550) {
+          let anchor=item;
+          while(anchor.parentElement!==p && anchor.parentElement) anchor=anchor.parentElement;
+          return {sidebar:p,anchor};
+        }
+      }
     }
-    const candidates = [...document.querySelectorAll('[role="tablist"]')];
-    return candidates.find(list => /my account|user profile|privacy|appearance|mijn account|profiel|uiterlijk/i.test(list.textContent || "")) || null;
+    return null;
   }
-  function isSettings() {
-    return Boolean(findSidebar() && document.querySelector('[aria-label="User Settings"], [aria-label="Gebruikersinstellingen"], [class*="standardSidebarView"], [class*="sidebarRegion"]'));
+  function findSidebar() {
+    return findAccount()?.sidebar || document.querySelector('[class*="standardSidebarView"] [class*="sidebar"]');
   }
+  function isSettings() { return Boolean(findSidebar()); }
   function maybeInject() {
     if (!isSettings()) { if (activeTab) closePanel(); return; }
     const sidebar = findSidebar();
@@ -54,30 +62,41 @@
     button.setAttribute("role", "tab");
     button.setAttribute("aria-selected", String(activeTab));
     button.addEventListener("click", () => { if (!activeTab) openPanel(); });
-    group.append(title, button);
-    sidebar.append(group);
+    group.append(button);
+    const account = findAccount();
+    if (account && account.sidebar === sidebar) sidebar.insertBefore(group, account.anchor);
+    else sidebar.prepend(group);
     if (activeTab) renderPanel();
   }
   function getContentParent() {
     const sidebar = findSidebar();
-    const root = sidebar?.closest('[class*="standardSidebarView"]') || document.querySelector('[class*="standardSidebarView"]');
-    if (!root) return null;
-    return root.querySelector('[class*="contentRegion"]') || root.querySelector('[class*="contentColumn"]')?.parentElement || null;
+    if (!sidebar) return null;
+    const old = sidebar.closest('[class*="standardSidebarView"]');
+    if (old) return old.querySelector('[class*="contentRegion"]') || old.querySelector('[class*="contentColumn"]')?.parentElement;
+    const sr=sidebar.getBoundingClientRect();
+    for(let branch=sidebar;branch.parentElement && branch.parentElement!==document.body;branch=branch.parentElement) {
+      for(const sibling of branch.parentElement.children) {
+        if(sibling===branch) continue;
+        const r=sibling.getBoundingClientRect();
+        if(r.left>=sr.right-15 && r.width>220 && r.height>180 && Math.abs(r.top-sr.top)<250) return sibling;
+      }
+    }
+    return null;
   }
   function openPanel() {
     if (activeTab) return;
     const target = getContentParent();
     if (!target) { console.warn("[Discord+] Settings panel container was not found."); return; }
     activeTab = true;
-    previousPanel = { target, children: [...target.children] };
-    for (const child of previousPanel.children) child.hidden = true;
+    previousPanel = { target, children: [...target.children].map(node => ({node, hidden:node.hidden, display:node.style.display})) };
+    for (const {node} of previousPanel.children) { node.hidden = true; node.style.display = "none"; }
     renderPanel();
     selectTab(true);
   }
   function closePanel() {
     document.getElementById("dp-settings-panel")?.remove();
     if (previousPanel) {
-      for (const child of previousPanel.children) child.hidden = false;
+      for (const {node,hidden,display} of previousPanel.children) { node.hidden=hidden; node.style.display=display; }
       previousPanel = null;
     }
     activeTab = false;
@@ -108,7 +127,7 @@
     const panel = el("section", "dp-panel");
     panel.id = "dp-settings-panel";
     const header = el("header", "dp-hero");
-    header.append(el("span", "dp-version", "VERSION 0.1.0"), el("h2", "", "Discord+ Settings"), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
+    header.append(el("span", "dp-version", "VERSION 0.1.1"), el("h2", "", "Discord+ Settings"), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
     panel.append(header);
     const general = el("section", "dp-section");
     general.append(el("h3", "", "General"));
@@ -162,8 +181,7 @@
   }
   document.addEventListener("click", event => {
     if (!activeTab) return;
-    const tab = event.target instanceof Element ? event.target.closest('[role="tab"], [class*="side"] [class*="item"]') : null;
-    if (tab && !tab.closest("#dp-sidebar-entry") && findSidebar()?.contains(tab)) closePanel();
+    if (event.target instanceof Element && !event.target.closest("#dp-sidebar-entry") && findSidebar()?.contains(event.target)) closePanel();
   }, true);
   const observer = new MutationObserver(() => {
     clearTimeout(debounce);
