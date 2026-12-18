@@ -15,7 +15,7 @@ on:
         type: boolean
         default: false
       publish_stores:
-        description: Submit update to Chrome Web Store
+        description: '🚀 Publish to Extension Stores (Chrome Web Store)'
         type: boolean
         default: false
 permissions:
