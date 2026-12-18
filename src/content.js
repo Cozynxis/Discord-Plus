@@ -69,6 +69,11 @@
     activeTab = true;
     previousPanel = { target, children: [...target.children].map(node => ({node, hidden:node.hidden, display:node.style.display})) };
     for (const {node} of previousPanel.children) { node.hidden = true; node.style.display = "none"; }
+    const dialog = target.closest('[role="dialog"]');
+    const header = dialog?.querySelector('[class*="contentHeader_"]');
+    const title = header && [...header.querySelectorAll("h1,h2,h3,span,div")].find(n => n.children.length === 0 && n.textContent.trim());
+    if (title) { previousPanel.title = title; previousPanel.titleText = title.textContent; title.textContent = "Discord+ Settings"; }
+    dialog?.classList.add("dp-page-active");
     renderPanel();
     selectTab(true);
   }
@@ -76,6 +81,8 @@
     document.getElementById("dp-settings-panel")?.remove();
     if (previousPanel) {
       for (const {node,hidden,display} of previousPanel.children) { node.hidden=hidden; node.style.display=display; }
+      if (previousPanel.title?.isConnected) previousPanel.title.textContent = previousPanel.titleText;
+      previousPanel.target.closest('[role="dialog"]')?.classList.remove("dp-page-active");
       previousPanel = null;
     }
     activeTab = false;
@@ -106,7 +113,7 @@
     const panel = el("section", "dp-panel");
     panel.id = "dp-settings-panel";
     const header = el("header", "dp-hero");
-    header.append(el("span", "dp-version", "VERSION 0.1.2"), el("h2", "", "Discord+ Settings"), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
+    header.append(el("span", "dp-version", "VERSION 0.1.3"), el("h2", "", "Discord+ Settings"), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
     panel.append(header);
     const general = el("section", "dp-section");
     general.append(el("h3", "", "General"));
@@ -130,6 +137,9 @@
     accentRow.append(accentDetail, picker);
     appearance.append(accentRow);
     panel.append(general, appearance, el("footer", "dp-footer", "Discord+ is an independent community extension, not affiliated with Discord."));
+    const inner = el("div", "dp-inner");
+    inner.append(...panel.children);
+    panel.append(inner);
     target.append(panel);
     selectTab(true);
   }
@@ -160,7 +170,7 @@
   }
   document.addEventListener("click", event => {
     if (!activeTab) return;
-    if (event.target instanceof Element && !event.target.closest("#dp-sidebar-entry") && findAccount()?.item.closest("nav")?.contains(event.target)) closePanel();
+    if (event.target instanceof Element && !event.target.closest("#dp-sidebar-entry") && (findAccount()?.item.closest("nav") || findSidebar())?.contains(event.target)) closePanel();
   }, true);
   const observer = new MutationObserver(() => {
     clearTimeout(debounce);
@@ -177,7 +187,7 @@
     if (area !== "sync") return;
     for (const [key, info] of Object.entries(changes)) if (key in defaults) state[key] = info.newValue ?? defaults[key];
     applyFeatures();
-    if (activeTab) renderPanel();
+    if (activeTab) { const panel = document.getElementById("dp-settings-panel"); if (panel) { const keys = ["enabled","compactMessages","hideGiftButton","reduceMotion","roundedCorners"]; panel.querySelectorAll(".dp-toggle").forEach((n,i)=>{n.checked=Boolean(state[keys[i]]);}); const color=panel.querySelector(".dp-color-input"); if(color && document.activeElement!==color) color.value=state.accentColor; } }
   });
   window.addEventListener("pagehide", () => observer.disconnect(), { once: true });
 })();
