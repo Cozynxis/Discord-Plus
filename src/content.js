@@ -129,6 +129,7 @@
   function patchSettings() {
     if (!chrome.runtime?.id) { observer.disconnect(); closePanel(); document.getElementById("dp-sidebar-entry")?.remove(); return; }
     if (internalUpdate) return;
+    if (document.documentElement.classList.contains("dp-custom-theme") !== Boolean(themes[state.theme])) applyPersonalization();
     internalUpdate = true;
     try {
       if (activeTab) {
@@ -231,5 +232,10 @@
   }
   openRequestedSettings().catch(console.warn);
 
-  window.addEventListener("pagehide", () => observer.disconnect(), { once: true });
+  function restoreAppearance(){if(!chrome.runtime?.id)return;applyPersonalization();patchSettings();}
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)restoreAppearance();});
+  window.addEventListener("focus",restoreAppearance);
+  window.addEventListener("pageshow",()=>{if(!chrome.runtime?.id)return;observer.observe(document.documentElement,{childList:true,subtree:true});restoreAppearance();});
+  chrome.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes.dpPersonalization){const p=changes.dpPersonalization.newValue||defaults;Object.assign(state,p);applyPersonalization();}});
+  window.addEventListener("pagehide", () => observer.disconnect());
 })();
