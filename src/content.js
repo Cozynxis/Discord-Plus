@@ -23,25 +23,12 @@
     return n;
   };
   function findAccount() {
-    const labels = [...document.querySelectorAll('button, [role="button"], [role="tab"], [role="treeitem"], [role="menuitem"], a, span, div')];
-    for (const node of labels) {
-      if (!/^(account|my account|mijn account)$/i.test(node.textContent.trim()) || !node.getClientRects().length) continue;
-      const item = node.closest('button,[role="button"],[role="tab"],[role="treeitem"],[role="menuitem"],a,[class*="navItem"],[class*="item"]') || node;
-      for(let p=item.parentElement;p && p!==document.body;p=p.parentElement) {
-        const t=p.textContent || "";
-        if (/data en privacy|data & privacy|data and privacy|privacy & safety|berichtmachtigingen|notifications|meldingen/i.test(t) && /nitro|facturatie|billing|accountinfo|account information/i.test(t) && p.getBoundingClientRect().width < 550) {
-          let anchor=item;
-          while(anchor.parentElement!==p && anchor.parentElement) anchor=anchor.parentElement;
-          return {sidebar:p,anchor};
-        }
-      }
-    }
-    return null;
+    const item=document.querySelector('[data-list-item-id="settings-sidebar___account_panel"]');
+    const anchor=item?.closest('li');
+    return anchor?.parentElement ? {item,anchor,sidebar:anchor.parentElement} : null;
   }
-  function findSidebar() {
-    return findAccount()?.sidebar || document.querySelector('[class*="standardSidebarView"] [class*="sidebar"]');
-  }
-  function isSettings() { return Boolean(findSidebar()); }
+  function findSidebar() { return findAccount()?.sidebar || null; }
+  function isSettings() { return Boolean(findAccount()); }
   function maybeInject() {
     if (!isSettings()) { if (activeTab) closePanel(); return; }
     const sidebar = findSidebar();
@@ -54,10 +41,14 @@
       if (activeTab && !document.getElementById("dp-settings-panel")) renderPanel();
       return;
     }
-    const group = el("div", "dp-side-group");
+    const group = el("li", "dp-side-group");
+    const accountItem = findAccount();
+    if (accountItem) group.className += " " + accountItem.anchor.className;
     group.id = "dp-sidebar-entry";
-    const title = el("div", "dp-side-category", "DISCORD+");
+    
     const button = el("button", "dp-side-item", "✦  Discord+ Settings");
+    const native = accountItem?.item;
+    if(native) { const r=native.getBoundingClientRect(); button.style.height=r.height+"px"; button.style.minHeight=r.height+"px"; }
     button.type = "button";
     button.setAttribute("role", "tab");
     button.setAttribute("aria-selected", String(activeTab));
@@ -69,19 +60,7 @@
     if (activeTab) renderPanel();
   }
   function getContentParent() {
-    const sidebar = findSidebar();
-    if (!sidebar) return null;
-    const old = sidebar.closest('[class*="standardSidebarView"]');
-    if (old) return old.querySelector('[class*="contentRegion"]') || old.querySelector('[class*="contentColumn"]')?.parentElement;
-    const sr=sidebar.getBoundingClientRect();
-    for(let branch=sidebar;branch.parentElement && branch.parentElement!==document.body;branch=branch.parentElement) {
-      for(const sibling of branch.parentElement.children) {
-        if(sibling===branch) continue;
-        const r=sibling.getBoundingClientRect();
-        if(r.left>=sr.right-15 && r.width>220 && r.height>180 && Math.abs(r.top-sr.top)<250) return sibling;
-      }
-    }
-    return null;
+    return findAccount()?.item.closest('[role="dialog"]')?.querySelector('[class*="contentBody_"]') || null;
   }
   function openPanel() {
     if (activeTab) return;
@@ -127,7 +106,7 @@
     const panel = el("section", "dp-panel");
     panel.id = "dp-settings-panel";
     const header = el("header", "dp-hero");
-    header.append(el("span", "dp-version", "VERSION 0.1.1"), el("h2", "", "Discord+ Settings"), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
+    header.append(el("span", "dp-version", "VERSION 0.1.2"), el("h2", "", "Discord+ Settings"), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
     panel.append(header);
     const general = el("section", "dp-section");
     general.append(el("h3", "", "General"));
@@ -181,7 +160,7 @@
   }
   document.addEventListener("click", event => {
     if (!activeTab) return;
-    if (event.target instanceof Element && !event.target.closest("#dp-sidebar-entry") && findSidebar()?.contains(event.target)) closePanel();
+    if (event.target instanceof Element && !event.target.closest("#dp-sidebar-entry") && findAccount()?.item.closest("nav")?.contains(event.target)) closePanel();
   }, true);
   const observer = new MutationObserver(() => {
     clearTimeout(debounce);
