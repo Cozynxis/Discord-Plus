@@ -1,1 +1,3 @@
-chrome.runtime.onInstalled.addListener(async ({reason})=>{if(reason!=="install")return;try{await chrome.action.openPopup();}catch(e){console.info("[Discord+] Open the extension icon to view the welcome popup.",e);}});
+async function openWelcome(){const parent=await chrome.windows.getLastFocused().catch(()=>null);const width=540,height=590;const options={url:chrome.runtime.getURL("src/welcome.html"),type:"popup",width,height,focused:true};if(parent&&Number.isFinite(parent.left)&&Number.isFinite(parent.top)&&Number.isFinite(parent.width)&&Number.isFinite(parent.height)){options.left=Math.round(parent.left+(parent.width-width)/2);options.top=Math.round(parent.top+(parent.height-height)/2);}await chrome.windows.create(options);}
+chrome.runtime.onInstalled.addListener(({reason})=>{if(reason==="install")openWelcome().catch(console.warn);});
+chrome.action.onClicked.addListener(()=>openWelcome().catch(console.warn));
