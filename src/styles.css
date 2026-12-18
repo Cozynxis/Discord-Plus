@@ -190,3 +190,9 @@ html.dp-gradient-theme :is([class^="sidebar_"],[class^="guilds_"],[class^="membe
 html.dp-gradient-theme [class^="members_"] [class^="member_"]{background-color:transparent!important}
 html.dp-gradient-theme :is([class^="title_"],[class^="toolbar_"],[class^="chat_"] > [class^="container_"]){background-color:rgba(0,0,0,.09)!important}
 html.dp-gradient-theme :is(body,#app-mount,[class*="theme-dark"],[class*="theme-light"]){--text-normal:#f2f3f5!important;--text-default:#f2f3f5!important;--text-muted:#b9bbc6!important;--text-secondary:#c8cad3!important;--channels-default:#c0c2cd!important}
+
+/* Keep settings and overlays on the surface palette, not the chat color. */
+html.dp-custom-editor-theme [role="dialog"]{--background-primary:var(--dp-bg3)!important;--background-base-low:var(--dp-bg3)!important;--bg-base-primary:var(--dp-bg3)!important;--background-surface-high:var(--dp-bg3)!important;--background-secondary:var(--dp-bg2)!important;--background-base-lower:var(--dp-bg2)!important}
+html.dp-custom-editor-theme [role="dialog"] :is([class^="contentBody_"],[class^="contentHeader_"],#dp-panel){background-color:var(--dp-bg3)!important}
+html.dp-custom-editor-theme [role="dialog"] [class^="contentBody_"]{background-image:none!important}
+.dp-theme-editor .dp-editor-direction{margin:2px 0;gap:6px}
