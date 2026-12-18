@@ -27,7 +27,7 @@ async function load() {
       const card = element("article", undefined, "entry");
       card.append(element("h3", idea.title), element("p", idea.description.slice(0, 180)));
       const link = element("a", "View Idea Board");
-      link.href = "ideas.html";
+      link.href = "/Discord-Plus/ideas/";
       card.append(link);
       lane.append(card);
     }
