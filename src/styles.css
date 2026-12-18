@@ -157,3 +157,19 @@ html.dp-custom-accent [role="dialog"] :is(button,[role="button"]):is([class*="co
 .dp-picker-row{flex-wrap:wrap}
 .dp-picker-row .dp-hex{min-width:80px;flex:1}
 .dp-picker-row .dp-native-button{font-size:12px;padding:8px 10px}
+
+/* Compact native-style personalization sections */
+.dp-personal{display:flex;flex-direction:column;gap:0;min-width:0}
+.dp-personal .dp-section{margin:0;padding:14px 0 16px;border:0;border-bottom:1px solid var(--border-subtle,var(--background-modifier-accent,#35363c))}
+.dp-personal .dp-section:first-child{padding-top:0}
+.dp-personal .dp-section h3{margin:0 0 4px;font-size:17px;line-height:1.3}
+.dp-personal .dp-description{margin:0 0 10px;line-height:1.4}
+.dp-personal .dp-theme-grid{gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.dp-personal .dp-theme-card>span{padding:5px 3px 1px}
+.dp-personal .dp-picker{padding:10px;max-width:340px}
+.dp-personal .dp-swatches{margin-top:9px}
+.dp-personal .dp-hue{margin:10px 0}
+.dp-personal .dp-font-sample{margin-top:6px;overflow-wrap:anywhere;white-space:normal}
+.dp-personal .dp-font-trigger{padding:9px 12px}
+.dp-personal>button.dp-native-button{align-self:flex-start;margin:12px 0 0}
+.dp-hero{margin-bottom:14px;padding-bottom:14px}
