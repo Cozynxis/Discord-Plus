@@ -157,71 +157,23 @@
     img.width = 96; img.height = 96;
     return img;
   }
-  function welcome() {
-    if (document.getElementById("dp-welcome")) return;
-    const overlay = el("div", "dp-welcome-overlay");
-    overlay.id = "dp-welcome";
-    const card = el("section", "dp-welcome-card");
-    card.setAttribute("role","dialog");
-    card.setAttribute("aria-modal","true");
-    card.setAttribute("aria-labelledby","dp-welcome-title");
-    const close = el("button","dp-welcome-close","×");
-    close.type="button"; close.setAttribute("aria-label","Close");
-    const mark = createBrandLogo();
-    const title = el("h2","","Discord+ installed");
-    title.id="dp-welcome-title";
-    const version = el("span","dp-welcome-version","VERSION " + chrome.runtime.getManifest().version);
-    const description = el("p","","A better Discord experience starts here. Explore your new settings and make Discord your own.");
-    const action = el("button","dp-welcome-action","Open Discord+ Settings");
-    action.type="button";
-    const status = el("p","dp-welcome-status","");
-    status.setAttribute("role","status");
-    const priorFocus = document.activeElement;
-    let closed=false;
-    const dismiss=()=>{
-      if(closed)return;
-      closed=true;
-      chrome.storage.local.set({dpWelcomeSeen:true});
-      document.removeEventListener("keydown",keys,true);
-      overlay.classList.add("dp-welcome-leaving");
-      setTimeout(()=>{overlay.remove(); if(priorFocus?.isConnected)priorFocus.focus();},180);
-    };
-    const keys=e=>{
-      if(e.key==="Escape"){e.preventDefault();e.stopPropagation();dismiss();}
-      if(e.key==="Tab"){e.preventDefault();(document.activeElement===action?close:action).focus();}
-    };
-    close.addEventListener("click",dismiss);
-    action.addEventListener("click",async()=>{
-      action.disabled=true;
-      status.textContent="Opening settings…";
-      if(!findAccount()){
-        const gear=[...document.querySelectorAll('button,[role="button"]')].find(n=>/^(user settings|gebruikersinstellingen|user settings openen)$/i.test((n.getAttribute("aria-label")||n.getAttribute("title")||"").trim()) && n.getClientRects().length);
+  async function openRequestedSettings(){
+    const hash="#discordplus-settings";
+    if(location.hash!==hash)return;
+    for(let i=0;i<240;i++){
+      if(location.hash!==hash)return;
+      if(findAccount()&&getContentParent()){
+        maybeInject();section="Overview";openPanel();
+        if(activeTab){history.replaceState(history.state,"",location.pathname+location.search);return;}
+      }
+      if(i%12===0&&!findAccount()){
+        const gear=[...document.querySelectorAll('button,[role="button"]')].find(n=>/^(user settings|gebruikersinstellingen|user settings openen)$/i.test((n.getAttribute("aria-label")||n.getAttribute("title")||"").trim())&&n.getClientRects().length);
         gear?.click();
       }
-      for(let i=0;i<40&&!closed;i++){
-        if(findAccount()&&getContentParent()){
-          maybeInject(); section="Overview"; openPanel();
-          if(activeTab){dismiss();return;}
-        }
-        await new Promise(resolve=>setTimeout(resolve,150));
-      }
-      if(!closed){status.textContent="Open User Settings using the gear icon, then choose Discord+ Settings.";action.disabled=false;}
-    });
-    card.append(close,mark,version,title,description,action,status);
-    overlay.append(card);document.body.append(overlay);
-    document.addEventListener("keydown",keys,true);
-    action.focus();
-  }
-  async function checkWelcome(){
-    if(!location.pathname.startsWith("/channels/") && location.pathname!=="/app")return;
-    const stored=await chrome.storage.local.get("dpWelcomeSeen");
-    if(stored.dpWelcomeSeen)return;
-    for(let i=0;i<80;i++){
-      if(document.querySelector('[aria-label="User Settings"],[aria-label="Gebruikersinstellingen"],[data-list-item-id^="guildsnav___"]')||findAccount()){welcome();return;}
       await new Promise(resolve=>setTimeout(resolve,250));
     }
   }
-  checkWelcome().catch(err=>console.warn("[Discord+] Welcome:",err));
+  openRequestedSettings().catch(console.warn);
 
   window.addEventListener("pagehide", () => observer.disconnect(), { once: true });
 })();

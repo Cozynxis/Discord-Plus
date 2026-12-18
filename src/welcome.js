@@ -1,0 +1,1 @@
+document.getElementById("version").textContent="VERSION "+chrome.runtime.getManifest().version;document.getElementById("close").addEventListener("click",()=>window.close());
