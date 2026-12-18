@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to Discord+ are documented here.
+
+## [Unreleased]
+
+### Project
+- Added a public privacy policy, MIT license and contribution guidelines.
+- Refreshed the README with browser installation badges and feature information.
+- Added this changelog.
+
+## [BetaV1.0] — 2026-12-18
+
+First public beta, submitted to the Chrome Web Store for review.
+Internal extension version: 0.1.32.
+
+### ✨ Added
+- Discord+ settings integrated into Discord Web.
+- Built-in theme presets and a custom Theme Creator.
+- Solid and gradient themes with adjustable colors, brightness and gradient direction.
+- Custom accent colors and fonts.
+- Automatic saving of personalization preferences.
+- Welcome screen and Overview page with release notes.
+
+### 🎨 Improved
+- Discord-style personalization controls and custom color picker.
+- Theme surface colors, gradient rendering and interface contrast.
+- Accent color integration across supported interface elements.
+
+### 🛠️ Fixed
+- Theme persistence and restoration across page transitions.
+- Color picker and font menu dismissal behavior.
+- Gradient and settings panel rendering issues.
+
+---
+
+Future releases will list new features, improvements, fixes and removals under their respective versions. Repository-only changes may be recorded under Unreleased without changing the extension version.

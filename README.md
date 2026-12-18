@@ -12,7 +12,7 @@
 
 <img src="assets/icons/Banner.jpeg" width="760" alt="Discord+ banner">
 
-[Features](#-features) · [Installation](#-installation) · [Support](#-support) · [Privacy](PRIVACY.md)
+[Features](#-features) · [Installation](#-installation) · [Support](#-support) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md)
 
 ### Install:
 
