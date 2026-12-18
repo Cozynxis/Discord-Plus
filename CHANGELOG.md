@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Added compact inline image previews and a full-size image viewer to support chats.
 - Replaced ticket conversation dialogs with a dedicated responsive chat page and message composer.
 - Added custom dropdown controls and best-effort context menu and developer shortcut restrictions.
 - Added device selection to support tickets and restricted new tickets to Chrome.
