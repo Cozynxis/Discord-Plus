@@ -28,6 +28,6 @@ Please be patient and respectful while waiting for a review.
 
 ## Suggestions and bug reports
 
-If you have an idea or encounter a bug but do not want to write code, open an [issue](https://github.com/Cozynxis/Discord-/issues).
+If you have an idea or encounter a bug but do not want to write code, open an [issue](https://github.com/Cozynxis/Discord-Plus/issues).
 
 Thank you for helping improve Discord+!

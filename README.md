@@ -64,8 +64,8 @@ Discord+ uses Chrome storage to remember customization preferences. Read our [Pr
 
 ## 💬 Support
 
-- [Report a bug or suggest a feature](https://github.com/Cozynxis/Discord-/issues)
-- [View the project](https://github.com/Cozynxis/Discord-)
+- [Report a bug or suggest a feature](https://github.com/Cozynxis/Discord-Plus/issues)
+- [View the project](https://github.com/Cozynxis/Discord-Plus)
 
 ## 📄 License
 

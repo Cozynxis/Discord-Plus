@@ -22,4 +22,4 @@ External links, including GitHub and Discord, are governed by their respective p
 
 ## Changes and contact
 
-This policy will be updated if the extension's data practices change. For privacy questions, contact the developer through [GitHub Issues](https://github.com/Cozynxis/Discord-/issues). Please do not post private information in public issues.
+This policy will be updated if the extension's data practices change. For privacy questions, contact the developer through [GitHub Issues](https://github.com/Cozynxis/Discord-Plus/issues). Please do not post private information in public issues.
