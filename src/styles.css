@@ -95,11 +95,8 @@ html.dp-custom-theme,html.dp-custom-theme :is(body,#app-mount,[class*="theme-dar
 html.dp-custom-theme :is([class^="chat_"],[class^="chatContent_"]){background-color:var(--dp-bg)!important}
 html.dp-custom-theme :is([class^="sidebar_"],[class^="membersWrap_"],[class^="members_"],[class^="panels_"]){background-color:var(--dp-bg2)!important}
 html.dp-custom-accent,html.dp-custom-accent :is(body,#app-mount,[class*="theme-dark"],[class*="theme-light"]){--brand-500:var(--dp-user-accent)!important;--brand-530:color-mix(in srgb,var(--dp-user-accent),black 8%)!important;--brand-560:color-mix(in srgb,var(--dp-user-accent),black 15%)!important;--brand-600:color-mix(in srgb,var(--dp-user-accent),black 24%)!important;--control-brand-background:var(--dp-user-accent)!important;--control-brand-background-default:var(--dp-user-accent)!important;--control-brand-background-hover:color-mix(in srgb,var(--dp-user-accent),white 12%)!important;--control-brand-background-active:color-mix(in srgb,var(--dp-user-accent),black 18%)!important;--button-filled-brand-background:var(--dp-user-accent)!important;--button-filled-brand-background-hover:color-mix(in srgb,var(--dp-user-accent),white 12%)!important;--button-filled-brand-background-active:color-mix(in srgb,var(--dp-user-accent),black 18%)!important;--switch-background-checked:var(--dp-user-accent)!important;--control-switch-background-checked:var(--dp-user-accent)!important}
-html.dp-custom-accent :is([role="switch"][aria-checked="true"],[class*="switch_"][aria-checked="true"],[class*="container_"][class*="checked_"]:has(input[type="checkbox"]),[class*="container_"]:has(>input[type="checkbox"]:checked)){background-color:var(--dp-user-accent)!important}
 
 /* Accent: voice controls use foreground color, not solid button fills. */
-html.dp-custom-accent :is([role="switch"][aria-checked="true"],[class*="switch_"]:has(input:checked),[class*="container_"]:has(>input:checked),[class*="container_"][class*="checked_"]){background:var(--dp-user-accent)!important}
-html.dp-custom-accent :is([role="switch"][aria-checked="true"],[class*="switch_"]:has(input:checked),[class*="container_"]:has(>input:checked)) svg rect{fill:var(--dp-user-accent)!important}
 html.dp-custom-accent :is([class*="theme-dark"],[class*="theme-light"],body,#app-mount){--control-toggle-background-checked:var(--dp-user-accent)!important;--control-toggle-background-checked-hover:color-mix(in srgb,var(--dp-user-accent),white 10%)!important;--switch-background-active:var(--dp-user-accent)!important;--background-brand:var(--dp-user-accent)!important}
 html.dp-custom-accent button[class*="colorBrand_"]:not([class*="lookBlank_"]):not([class*="lookLink_"]):not([class*="lookOutlined_"]):not([class^="panels_"] *){background-color:var(--dp-user-accent)!important}
 
@@ -112,3 +109,25 @@ html.dp-custom-accent [class^="panels_"] :is(button,[role="button"]){--interacti
 html.dp-custom-accent [class^="panels_"] :is(button,[role="button"]) svg{color:var(--dp-user-accent)!important}
 html.dp-custom-accent [class^="panels_"] :is(button,[role="button"]):hover{background-color:color-mix(in srgb,var(--dp-user-accent) 12%,transparent)!important}
 html.dp-custom-accent [class^="panels_"] :is(button,[role="button"]):is([aria-pressed="true"],[class*="redGlow"],[aria-label*="Unmute" i],[aria-label*="Undeafen" i]){background-color:color-mix(in srgb,var(--dp-user-accent) 15%,transparent)!important}
+
+/* Actual settings switches only; voice buttons also have role=switch. Never paint SVG masks. */
+html.dp-custom-accent :is([role="switch"][aria-checked="true"],[class*="container_"]:has(>input[type="checkbox"]:checked)):not([class*="audioButton"]):not([class*="panels_"] *):not([class*="lottieIcon"] *) {
+  background-color:var(--dp-user-accent)!important;
+}
+html.dp-custom-accent [class*="audioButtonParent_"] {
+  --icon-voice-muted:var(--dp-user-accent)!important;
+  --icon-voice-deafened:var(--dp-user-accent)!important;
+  --icon-voice-normal:var(--dp-user-accent)!important;
+}
+html.dp-custom-accent [class*="audioButtonParent_"][class*="hasColorGlow_"] {
+  background:color-mix(in srgb,var(--dp-user-accent) 14%,transparent)!important;
+}
+html.dp-custom-accent [class*="audioButtonParent_"] > button {
+  background:transparent!important;
+}
+html.dp-custom-accent [class*="audioButtonParent_"] > button:hover {
+  background:color-mix(in srgb,var(--dp-user-accent) 12%,transparent)!important;
+}
+html.dp-custom-accent [class*="audioButtonParent_"] [class*="lottieIcon_"] {
+  --__lottieIconColor:var(--dp-user-accent)!important;
+}
