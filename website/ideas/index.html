@@ -79,6 +79,19 @@
     .composer-footer small { color:var(--muted); }
     .composer-identity { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; }
   .comment-avatar img { width:100%;height:100%;object-fit:cover;border-radius:50%; } .comment-avatar { overflow:hidden;flex-shrink:0; } #avatar-preview { width:56px;height:56px; } #profile-dialog .composer-identity { margin-bottom:12px; }
+  
+    .ideas-layout { display:block; max-width:1100px; margin:auto; }
+    .board-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .create-dialog { width:min(620px,92vw); max-height:85vh; overflow:auto; box-sizing:border-box; }
+    .upload-zone { border:1px dashed #71648e; border-radius:12px; padding:16px; background:#171722; }
+    .image-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; margin:12px 0; }
+    .image-grid img { width:100%; max-height:260px; object-fit:contain; border-radius:10px; background:#101018; }
+    .image-grid figure { margin:0; position:relative; }
+    .image-grid figure button { position:absolute; top:6px; right:6px; background:#161622; border:1px solid var(--line); border-radius:8px; color:white; padding:5px 10px; }
+    .idea-card { animation:community-enter .24s ease both; }
+    dialog[open] { animation:community-enter .2s ease both; }
+    @keyframes community-enter { from { opacity:0; transform:translateY(8px) scale(.99); } to { opacity:1; transform:none; } }
+    @media(prefers-reduced-motion:reduce) { .idea-card,dialog[open] { animation:none; } }
   </style>
 </head>
 <body>
@@ -102,7 +115,7 @@
             <h1>Idea Board<span style="color:var(--accent)">.</span></h1>
             <p>Share what Discord+ should build next. No account needed to suggest an idea or join the conversation.</p>
           </div>
-          <button type="button" class="button profile-edit" id="edit-profile" aria-label="Edit display profile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m16 3 5 5L8 21H3v-5z"/><path d="m13 6 5 5"/></svg><span id="profile-label">Anonymous</span></button>
+          <div class="board-actions"><button type="button" class="button primary" id="create-idea">＋ Create idea</button><button type="button" class="button profile-edit" id="edit-profile" aria-label="Edit display profile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m16 3 5 5L8 21H3v-5z"/><path d="m13 6 5 5"/></svg><span id="profile-label">Anonymous</span></button></div>
         </div>
         <div class="ideas-panel ideas-filters">
           <input id="idea-search" type="search" placeholder="Search ideas..." aria-label="Search ideas">
@@ -110,24 +123,21 @@
         </div>
         <div id="idea-list" aria-live="polite"><div class="ideas-empty">Loading ideas...</div></div>
       </section>
-      <aside>
-        <form class="ideas-panel" id="new-idea">
-          <h2>Suggest an idea</h2>
-          <label>Title<input id="new-title" minlength="3" maxlength="120" required placeholder="What should we add?"></label>
-          <label>Description<textarea id="new-description" minlength="3" maxlength="5000" required placeholder="Tell us what you have in mind..."></textarea></label>
-          <button class="button primary" type="submit" id="idea-submit">Post idea</button>
-          <p class="ideas-alert" id="idea-feedback" role="status"></p>
-          <p class="ideas-note">Keep suggestions respectful. Don't include passwords, contact details or other private information. Attachments are not enabled yet. <a href="/Discord-Plus/privacy/">Community privacy</a>.</p>
-        </form>
-        <div class="ideas-panel" style="margin-top:16px">
-          <h2>Community roadmap</h2>
-          <p>See which suggestions are being considered or developed.</p>
-          <a class="button" href="/Discord-Plus/roadmap/">Explore roadmap →</a>
-        </div>
-      </aside>
+      
     </div>
   </main>
   <footer class="wrap"><span>Discord+ · Independent community project</span><a href="https://github.com/Cozynxis/Discord-Plus">GitHub</a></footer>
+  <dialog class="profile-dialog ideas-panel create-dialog" id="idea-dialog"><form id="new-idea">
+          <h2>Create an idea</h2>
+          <label>Title<input id="new-title" minlength="3" maxlength="120" required placeholder="What should we add?"></label>
+          <label>Description<textarea id="new-description" minlength="3" maxlength="5000" required placeholder="Tell us what you have in mind..."></textarea></label>
+          <label class="upload-zone">Add images<input id="idea-images" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+          <div id="image-previews" class="image-grid"></div>
+          <p class="ideas-note">Up to 3 images · 5 MB each before compression. Images are public.</p>
+          <div class="board-actions"><button type="button" class="button" id="cancel-idea">Cancel</button><button class="button primary" type="submit" id="idea-submit">Post idea</button></div>
+          <p class="ideas-alert" id="idea-feedback" role="status"></p>
+          <p class="ideas-note">Keep suggestions respectful. Don't include passwords, contact details or other private information. <a href="/Discord-Plus/privacy/">Community privacy</a>.</p>
+        </form></dialog>
   <dialog class="profile-dialog ideas-panel" id="profile-dialog">
     <form id="profile-form">
       <h2>Edit community profile</h2>
@@ -148,6 +158,53 @@
     const filter = document.querySelector("#idea-filter");
     const feedback = document.querySelector("#idea-feedback");
     const form = document.querySelector("#new-idea");
+    const ideaDialog = document.querySelector("#idea-dialog");
+    const imageInput = document.querySelector("#idea-images");
+    let attachments = [];
+    let processing = false;
+    document.querySelector("#create-idea").addEventListener("click", () => { if (!ideaDialog.open) ideaDialog.showModal(); });
+    document.querySelector("#cancel-idea").addEventListener("click", () => ideaDialog.close());
+    function renderPreviews() {
+      const grid = document.querySelector("#image-previews");
+      grid.replaceChildren();
+      attachments.forEach((src,index) => {
+        const figure = node("figure");
+        const img = node("img"); img.src = src; img.alt = "Attachment preview";
+        const remove = node("button","×"); remove.type = "button"; remove.setAttribute("aria-label","Remove attachment");
+        remove.addEventListener("click", () => { attachments.splice(index,1); renderPreviews(); });
+        figure.append(img,remove); grid.append(figure);
+      });
+    }
+    function validAttachment(src) {
+      return typeof src === "string" && src.length <= 1200000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(src);
+    }
+    imageInput.addEventListener("change", async () => {
+      if (processing) return;
+      processing = true;
+      const submit = document.querySelector("#idea-submit");
+      submit.disabled = true;
+      feedback.textContent = "";
+      try {
+        for (const file of Array.from(imageInput.files)) {
+          if (attachments.length >= 3) { feedback.textContent = "Maximum 3 images."; break; }
+          if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5000000) { feedback.textContent = "Use PNG, JPEG or WebP under 5 MB."; continue; }
+          const bitmap = await createImageBitmap(file);
+          const scale = Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1,Math.round(bitmap.width*scale));
+          canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(bitmap,0,0,canvas.width,canvas.height); bitmap.close();
+          let src = canvas.toDataURL("image/jpeg",.75);
+          if (src.length > 400000) src = canvas.toDataURL("image/jpeg",.45);
+          if (!validAttachment(src) || src.length > 400000) { feedback.textContent = "Image is too detailed to compress. Try a smaller image."; continue; }
+          attachments.push(src);
+          renderPreviews();
+        }
+      } catch { feedback.textContent = "Could not read an image."; }
+      finally { processing = false; submit.disabled = false; imageInput.value = ""; }
+    });
     let ideas = [];
     let statuses = [];
     const icons = ["", "⭐", "🎮", "🚀", "💜", "🐱", "🌙", "⚡", "🎧"];
@@ -211,7 +268,7 @@
     });
     function updateIdentity() {
       document.querySelector("#profile-label").textContent = profile.name || "Anonymous";
-      for (const identity of document.querySelectorAll(".composer-identity")) {
+      for (const identity of document.querySelectorAll(".idea-comment-form .composer-identity")) {
         identity.replaceChildren(avatarNode(profile.name, profile.image, profile.icon), node("span", "Commenting as " + (profile.name || "Anonymous")));
       }
     }
@@ -221,7 +278,7 @@
       document.querySelector("#profile-image").value = "";
       document.querySelector("#avatar-feedback").textContent = "";
       previewAvatar();
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
     });
     document.querySelector("#profile-cancel").addEventListener("click", () => dialog.close());
     document.querySelector("#profile-form").addEventListener("submit", event => {
@@ -266,6 +323,11 @@
         meta.append(statusTag, node("time", dateString(idea.created_at)));
         if (idea.locked) meta.append(node("span", "Comments closed"));
         card.append(meta, node("h3", idea.title), node("p", idea.description));
+        const gallery = node("div", undefined, "image-grid");
+        for (const src of (idea.image_attachments || []).filter(validAttachment)) {
+          const img = node("img"); img.src = src; img.alt = "Idea attachment"; img.loading = "lazy"; gallery.append(img);
+        }
+        if (gallery.childNodes.length) card.append(gallery);
         const toggle = node("button", "View comments", "idea-toggle");
         toggle.setAttribute("aria-expanded", "false");
         toggle.type = "button";
@@ -343,7 +405,7 @@
     async function loadData() {
       const [statusResult, ideaResult] = await Promise.all([
         db.from("statuses").select("id,name,color,position").order("position"),
-        db.from("ideas").select("id,title,description,status_id,locked,created_at").order("created_at", { ascending: false }).limit(200)
+        db.from("ideas").select("id,title,description,status_id,locked,created_at,image_attachments").order("created_at", { ascending: false }).limit(30)
       ]);
       if (statusResult.error || ideaResult.error) {
         list.replaceChildren(node("div", "Couldn't load the Idea Board. Please try again later.", "ideas-empty"));
@@ -365,18 +427,21 @@
         feedback.textContent = "The Open status is unavailable. Please contact support.";
         return;
       }
-      if (title.length < 3 || description.length < 3) return;
+      if (processing || title.length < 3 || description.length < 3) return;
       const submit = document.querySelector("#idea-submit");
       submit.disabled = true;
       feedback.textContent = "Posting...";
-      const { error } = await db.from("ideas").insert({ title, description, status_id: open.id });
+      const { error } = await db.from("ideas").insert({ title, description, status_id: open.id, image_attachments: attachments });
       submit.disabled = false;
       if (error) {
         feedback.textContent = "Your idea couldn't be posted. Please try again.";
         return;
       }
       form.reset();
-      feedback.textContent = "Your idea was posted!";
+      attachments = [];
+      renderPreviews();
+      feedback.textContent = "";
+      ideaDialog.close();
       await loadData();
     });
 

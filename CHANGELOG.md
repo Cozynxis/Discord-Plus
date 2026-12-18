@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Fixed repeated profile editing, moved idea creation into a modal, added up to three compressed image attachments, and polished the roadmap.
 - Fixed navigation from the admin panel and all community pages to use canonical directory URLs instead of legacy HTML pages.
 - Added custom uploaded community avatars and clean directory URLs with nested admin redirects.
 - Added optional local community nicknames and avatar icons, public comment attribution, and a redesigned comment composer.

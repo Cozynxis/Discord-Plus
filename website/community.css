@@ -281,3 +281,11 @@ header {
     position: static;
   }
 }
+
+.board { grid-auto-columns:minmax(280px,1fr); gap:18px; padding:10px 0 24px; scroll-snap-type:x proximity; }
+.lane { scroll-snap-align:start; border-radius:18px; min-height:420px; padding:14px; background:linear-gradient(180deg,#202031,#15151f); }
+.lane-header { position:sticky; top:0; padding:10px 4px 18px; }
+.lane .entry { border-radius:13px; box-shadow:0 6px 16px #0002; }
+.lane .entry h3 { font-size:17px; }
+.lane-count { padding:4px 9px; }
+@media(prefers-reduced-motion:no-preference) { .lane { animation:lane-enter .3s ease both; } @keyframes lane-enter { from { opacity:0;transform:translateY(10px); } to { opacity:1;transform:none; } } }

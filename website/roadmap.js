@@ -7,7 +7,7 @@ async function load() {
   notice.textContent = "Loading roadmap...";
   const [statuses, ideas] = await Promise.all([
     db.from("statuses").select("*").order("position"),
-    db.from("ideas").select("*").order("created_at", { ascending: false }).limit(500)
+    db.from("ideas").select("id,title,description,status_id,created_at").order("created_at", { ascending: false }).limit(500)
   ]);
   if (statuses.error || ideas.error) {
     notice.textContent = "Unable to load roadmap. Try refreshing.";

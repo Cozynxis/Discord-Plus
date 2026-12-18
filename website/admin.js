@@ -41,7 +41,7 @@ async function refresh() {
   $("#dashboard").hidden = false;
   const [s, i] = await Promise.all([
     db.from("statuses").select("*").order("position"),
-    db.from("ideas").select("*").order("created_at", { ascending: false }).limit(500)
+    db.from("ideas").select("id,title,description,status_id,locked,created_at").order("created_at", { ascending: false }).limit(500)
   ]);
   if (s.error || i.error) {
     report(s.error || i.error);
