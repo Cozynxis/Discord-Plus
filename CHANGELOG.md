@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Redesigned privacy information and added a dedicated MIT License page with legal navigation and responsive layouts.
 - Added animated homepage FAQ dropdowns and a custom GitHub Pages 404 page with recovery navigation.
 - Refined compact idea cards and added clickable post detail dialogs with full descriptions, attachments and discussion.
 - Simplified the homepage theme preview into a compact interactive color picker and removed the text-size slider.
