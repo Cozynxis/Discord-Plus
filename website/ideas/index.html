@@ -92,7 +92,7 @@
     dialog[open] { animation:community-enter .2s ease both; }
     @keyframes community-enter { from { opacity:0; transform:translateY(8px) scale(.99); } to { opacity:1; transform:none; } }
     @media(prefers-reduced-motion:reduce) { .idea-card,dialog[open] { animation:none; } }
-  </style>
+  .idea-card { display:grid;grid-template-columns:48px minmax(0,1fr);gap:15px;padding:15px;background:#171720;align-items:start; } .idea-content {min-width:0;} .idea-card h3 {font-size:16px;margin:5px 0;} .idea-card p {font-size:14px;margin:5px 0 10px;} .idea-status {border:0;background:none;padding:0;} .idea-status::before {content:"●";margin-right:5px;} .idea-footer {display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;gap:8px;} .idea-toggle {background:transparent;border:0;padding:5px;} .idea-content details {font-size:12px;color:var(--accent);margin:8px 0;} .ideas-filters select {width:auto;max-width:100%;} </style>
 </head>
 <body>
   <header>
@@ -119,7 +119,7 @@
         </div>
         <div class="ideas-panel ideas-filters">
           <input id="idea-search" type="search" placeholder="Search ideas..." aria-label="Search ideas">
-          <select id="idea-filter" aria-label="Filter by status"><option value="">All statuses</option></select>
+          <select id="idea-filter" aria-label="Filter by status"><option value="">All statuses</option></select><select id="idea-sort" aria-label="Sort ideas"><option value="new">Newest</option><option value="popular">Most popular</option><option value="old">Oldest</option></select>
         </div>
         <div id="idea-list" aria-live="polite"><div class="ideas-empty">Loading ideas...</div></div>
       </section>
@@ -151,6 +151,7 @@
   </dialog>
   <script type="module">
     import { db } from "./supabase.js";
+    import {loadVotes,voteButton} from "./votes.js";
 
 
     const list = document.querySelector("#idea-list");
@@ -309,6 +310,8 @@
           && (!query || (idea.title + " " + idea.description).toLowerCase().includes(query));
       });
 
+      const sort=document.querySelector("#idea-sort").value;
+      visible.sort((a,b)=>sort==="popular"?(b.votes||0)-(a.votes||0):sort==="old"?new Date(a.created_at)-new Date(b.created_at):new Date(b.created_at)-new Date(a.created_at));
       if (!visible.length) {
         list.append(node("div", "No ideas found. Be the first to suggest something!", "ideas-empty"));
         return;
@@ -320,26 +323,28 @@
         const status = statuses.find((item) => item.id === idea.status_id);
         const statusTag = node("span", status?.name || "Open", "idea-status");
         statusTag.style.color = /^#[\da-fA-F]{6}$/.test(status?.color || "") ? status.color : "#a99aff";
-        meta.append(statusTag, node("time", dateString(idea.created_at)));
+        meta.append(statusTag);
         if (idea.locked) meta.append(node("span", "Comments closed"));
-        card.append(meta, node("h3", idea.title), node("p", idea.description));
+        const content=node("div",undefined,"idea-content");
+        card.append(voteButton(idea),content);
+        content.append(meta,node("h3",idea.title),node("p",idea.description));
         const gallery = node("div", undefined, "image-grid");
         for (const src of (idea.image_attachments || []).filter(validAttachment)) {
           const img = node("img"); img.src = src; img.alt = "Idea attachment"; img.loading = "lazy"; gallery.append(img);
         }
-        if (gallery.childNodes.length) card.append(gallery);
-        const toggle = node("button", "View comments", "idea-toggle");
+        if (gallery.childNodes.length) { const details=node("details");details.append(node("summary",gallery.childNodes.length+" image attachments"),gallery);content.append(details); }
+        const toggle = node("button", "▤ "+(idea.comments??"—"), "idea-toggle");
         toggle.setAttribute("aria-expanded", "false");
         toggle.type = "button";
         const commentsArea = node("div", undefined, "idea-comments");
         commentsArea.hidden = true;
         toggle.addEventListener("click", async () => {
           commentsArea.hidden = !commentsArea.hidden;
-          toggle.textContent = commentsArea.hidden ? "View comments" : "Hide comments";
+          toggle.textContent = commentsArea.hidden ? "▤ "+(idea.comments??"—") : "Hide comments";
           toggle.setAttribute("aria-expanded", String(!commentsArea.hidden));
           if (!commentsArea.hidden) await loadComments(idea, commentsArea);
         });
-        card.append(toggle, commentsArea);
+        const footer=node("div",undefined,"idea-footer");footer.append(node("span","Anonymous · "+dateString(idea.created_at)),toggle);content.append(footer,commentsArea);
         list.append(card);
       }
     }
@@ -396,6 +401,7 @@
           notice.textContent = "Could not post your comment. Please try again.";
           return;
         }
+        idea.comments=(idea.comments||0)+1;
         await loadComments(idea, area);
       });
       area.append(commentForm);
@@ -413,6 +419,7 @@
       }
       statuses = statusResult.data;
       ideas = ideaResult.data;
+      try { await loadVotes(ideas); } catch { /* Ideas remain readable when voting is unavailable. */ }
       filter.replaceChildren(new Option("All statuses", ""));
       for (const status of statuses) filter.add(new Option(status.name, status.id));
       render();
@@ -447,6 +454,7 @@
 
     search.addEventListener("input", render);
     filter.addEventListener("change", render);
+    document.querySelector("#idea-sort").addEventListener("change",render);
     loadData();
   </script>
 </body>

@@ -289,3 +289,5 @@ header {
 .lane .entry h3 { font-size:17px; }
 .lane-count { padding:4px 9px; }
 @media(prefers-reduced-motion:no-preference) { .lane { animation:lane-enter .3s ease both; } @keyframes lane-enter { from { opacity:0;transform:translateY(10px); } to { opacity:1;transform:none; } } }
+
+.vote-button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:44px;min-height:54px;border:1px solid #49445f;border-radius:8px;background:#20202d;color:#c5bfd8;cursor:pointer;font:inherit;transition:background .18s,transform .18s,border-color .18s;} .vote-button span{font-size:22px;line-height:18px;} .vote-button strong{font-size:14px;} .vote-button[aria-pressed=true]{background:#142c40;border-color:#3979a0;color:#78c6ff;} .vote-button:hover:not(:disabled){border-color:#78c6ff;transform:translateY(-2px);} .vote-button:disabled{opacity:.6;} .roadmap-vote-row{display:flex;align-items:center;gap:10px;} .roadmap-vote-row .vote-button{min-height:38px;flex-direction:row;padding:5px 8px;} @media(prefers-reduced-motion:reduce){.vote-button{transition:none;transform:none!important;}}

@@ -1,5 +1,6 @@
 import { db, element, statusColor } from "./supabase.js";
 
+import {loadVotes} from "./votes.js";
 const $ = selector => document.querySelector(selector);
 const defaultStatus = "f5d8d1ed-22b8-41b4-af7c-7350f66f9826";
 const dialog = $("#admin-dialog");
@@ -104,7 +105,7 @@ function renderIdeas(){
     const card=element("article",undefined,"panel admin-record");
     const status=statuses.find(s=>s.id===idea.status_id);
     const tag=element("span",status?.name||"Unknown","admin-tag");tag.style.color=statusColor(status?.color);
-    card.append(tag,element("h3",idea.title),element("p",idea.description));
+    card.append(tag,element("h3",idea.title),element("p",idea.description),element("small",`↑ ${idea.votes??"—"} votes · ${idea.comments??"—"} comments`));
     const actions=element("div",undefined,"toolbar");
     actions.append(button("Edit idea",()=>ideaEditor(idea)),button("Comments",()=>comments(idea)),button("Images",()=>images(idea)),button("Delete",()=>remove("Delete idea","The idea and all its comments will be deleted.",()=>db.from("ideas").delete().eq("id",idea.id).select("id").single()),true));
     card.append(actions);target.append(card);
@@ -116,7 +117,7 @@ async function refresh(){
   $("#login").hidden=true;$("#dashboard").hidden=false;
   const [s,i]=await Promise.all([db.from("statuses").select("*").order("position"),db.from("ideas").select("id,title,description,status_id,locked,created_at").order("created_at",{ascending:false}).limit(500)]);
   if(s.error||i.error)return report(s.error||i.error);
-  statuses=s.data;ideas=i.data;renderIdeas();
+  statuses=s.data;ideas=i.data;try{await loadVotes(ideas);}catch{}renderIdeas();
   $("#stats").replaceChildren();
   for(const [label,value] of [["Loaded ideas",ideas.length],["Roadmap statuses",statuses.length],["Locked discussions",ideas.filter(i=>i.locked).length]]){
     const card=element("div",undefined,"panel");card.append(element("small",label),element("h2",String(value)));$("#stats").append(card);
