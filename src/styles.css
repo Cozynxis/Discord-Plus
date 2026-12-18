@@ -1,0 +1,31 @@
+/* Scoped Discord+ UI styling. Native Discord CSS is not modified globally. */
+:root { --dp-accent: #5865f2; }
+#dp-sidebar-entry { margin: 12px 8px; padding-top: 12px; border-top: 1px solid var(--background-modifier-accent, #35363c); }
+.dp-side-category { padding: 6px 10px 8px; color: var(--channels-default, #949ba4); font-size: 11px; font-weight: 800; letter-spacing: .07em; }
+.dp-side-item { border: 0; width: 100%; padding: 10px 12px; border-radius: 7px; color: var(--interactive-normal, #b5bac1); background: transparent; text-align: left; font: inherit; font-size: 14px; cursor: pointer; transition: background .15s, color .15s; }
+.dp-side-item:hover { background: var(--background-modifier-hover, #393a40); color: var(--interactive-hover, white); }
+.dp-side-item.dp-selected { background: var(--background-modifier-selected, #414249); color: var(--interactive-active, white); font-weight: 650; }
+#dp-settings-panel { display:block; box-sizing:border-box; width: min(100%, 850px); min-height: 100%; overflow: visible; padding: 56px 32px 80px; color: var(--text-normal, #f2f3f5); font-family: var(--font-primary, system-ui, sans-serif); }
+.dp-hero { padding: 0 0 30px; border-bottom: 1px solid var(--background-modifier-accent, #35363c); }
+.dp-version { color: var(--dp-accent); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.dp-hero h2 { font-size: 28px; line-height: 1.2; margin: 12px 0 10px; font-weight: 800; }
+.dp-hero p { color: var(--text-muted, #aaa); font-size: 14px; line-height: 1.5; margin: 0; }
+.dp-section { padding-top: 26px; }
+.dp-section h3 { margin:0 0 14px; font-size: 15px; font-weight: 750; }
+.dp-feature-row { display:flex; align-items:center; justify-content:space-between; gap:20px; padding: 18px; margin: 8px 0; background: var(--background-secondary, #2b2d31); border: 1px solid var(--background-modifier-accent, #393a40); border-radius: 11px; cursor: pointer; }
+.dp-feature-row:hover { border-color: var(--dp-accent); }
+.dp-feature-detail { display:flex; flex-direction:column; gap:5px; }
+.dp-feature-detail strong { font-size:14px; }
+.dp-feature-detail small { font-size:12px; color: var(--text-muted, #aaa); line-height:1.4; }
+.dp-toggle { flex-shrink:0; position:relative; appearance:none; width:42px; height:24px; border-radius:30px; background:#777; cursor:pointer; outline-offset:3px; transition:background .15s; }
+.dp-toggle:checked { background:var(--dp-accent); }
+.dp-toggle::after { content:""; position:absolute; width:18px; height:18px; top:3px; left:3px; background:#fff; border-radius:50%; transition:transform .15s; }
+.dp-toggle:checked::after { transform:translateX(18px); }
+.dp-color-input { background:transparent; padding:0; border:0; cursor:pointer; width:45px; height:34px; }
+.dp-footer { padding-top: 28px; color: var(--text-muted, #999); font-size: 12px; }
+.dp-compact [class*="messageListItem"] { margin-top: 0 !important; margin-bottom:0 !important; }
+.dp-compact [class*="messageListItem"] [class*="message"] { padding-top:1px !important; padding-bottom:1px !important; }
+.dp-hide-gifts [aria-label="Send a gift"], .dp-hide-gifts [aria-label="Een cadeau sturen"], .dp-hide-gifts [aria-label="Send Gift"] { display:none !important; }
+.dp-reduce-motion *, .dp-reduce-motion *::before, .dp-reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior:auto !important; }
+.dp-rounded [role="dialog"], .dp-rounded [role="menu"] { border-radius: 14px !important; }
+@media(max-width:700px) { #dp-settings-panel { padding: 32px 16px 70px; } .dp-feature-row {padding: 14px;} }

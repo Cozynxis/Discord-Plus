@@ -1,0 +1,186 @@
+/* Discord+ — DOM-only, Chrome Web extension. No token, API or message access. */
+(() => {
+  "use strict";
+  if (window.__discordPlusLoaded) return;
+  window.__discordPlusLoaded = true;
+  const defaults = { enabled: true, compactMessages: false, hideGiftButton: false, reduceMotion: false, roundedCorners: true, accentColor: "#5865f2" };
+  const names = {
+    compactMessages: ["Compact messages", "Make the spacing between chat messages smaller."],
+    hideGiftButton: ["Hide gift button", "Hide the gift button next to the chat composer."],
+    reduceMotion: ["Reduce animations", "Reduce transitions and animations in Discord."],
+    roundedCorners: ["Rounded interface", "Give menus, panels and dialogs rounder corners."]
+  };
+  const state = { ...defaults };
+  let activeTab = false;
+  let previousPanel = null;
+  let sidebarNode = null;
+  let debounce = 0;
+  let internalUpdate = false;
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  function findSidebar() {
+    // Look for settings-only menu landmarks, never the channel/server sidebar.
+    const lists = document.querySelectorAll('[class*="sidebarRegion"] [class*="sidebar"], [class*="standardSidebarView"] [class*="sidebar"], [aria-label="User Settings"] nav, [aria-label="Gebruikersinstellingen"] nav');
+    for (const list of lists) {
+      if (list.querySelector('[role="tab"], [class*="item"]')) return list;
+    }
+    const candidates = [...document.querySelectorAll('[role="tablist"]')];
+    return candidates.find(list => /my account|user profile|privacy|appearance|mijn account|profiel|uiterlijk/i.test(list.textContent || "")) || null;
+  }
+  function isSettings() {
+    return Boolean(findSidebar() && document.querySelector('[aria-label="User Settings"], [aria-label="Gebruikersinstellingen"], [class*="standardSidebarView"], [class*="sidebarRegion"]'));
+  }
+  function maybeInject() {
+    if (!isSettings()) { if (activeTab) closePanel(); return; }
+    const sidebar = findSidebar();
+    if (!sidebar) return;
+    if (sidebarNode !== sidebar) {
+      sidebarNode = sidebar;
+      document.getElementById("dp-sidebar-entry")?.remove();
+    }
+    if (document.getElementById("dp-sidebar-entry")) {
+      if (activeTab && !document.getElementById("dp-settings-panel")) renderPanel();
+      return;
+    }
+    const group = el("div", "dp-side-group");
+    group.id = "dp-sidebar-entry";
+    const title = el("div", "dp-side-category", "DISCORD+");
+    const button = el("button", "dp-side-item", "✦  Discord+ Settings");
+    button.type = "button";
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", String(activeTab));
+    button.addEventListener("click", () => { if (!activeTab) openPanel(); });
+    group.append(title, button);
+    sidebar.append(group);
+    if (activeTab) renderPanel();
+  }
+  function getContentParent() {
+    const sidebar = findSidebar();
+    const root = sidebar?.closest('[class*="standardSidebarView"]') || document.querySelector('[class*="standardSidebarView"]');
+    if (!root) return null;
+    return root.querySelector('[class*="contentRegion"]') || root.querySelector('[class*="contentColumn"]')?.parentElement || null;
+  }
+  function openPanel() {
+    if (activeTab) return;
+    const target = getContentParent();
+    if (!target) { console.warn("[Discord+] Settings panel container was not found."); return; }
+    activeTab = true;
+    previousPanel = { target, children: [...target.children] };
+    for (const child of previousPanel.children) child.hidden = true;
+    renderPanel();
+    selectTab(true);
+  }
+  function closePanel() {
+    document.getElementById("dp-settings-panel")?.remove();
+    if (previousPanel) {
+      for (const child of previousPanel.children) child.hidden = false;
+      previousPanel = null;
+    }
+    activeTab = false;
+    selectTab(false);
+  }
+  function selectTab(selected) {
+    const button = document.querySelector("#dp-sidebar-entry button");
+    if (button) {
+      button.classList.toggle("dp-selected", selected);
+      button.setAttribute("aria-selected", String(selected));
+    }
+  }
+  function makeToggle(key) {
+    const row = el("label", "dp-feature-row");
+    const detail = el("span", "dp-feature-detail");
+    detail.append(el("strong", "", names[key][0]), el("small", "", names[key][1]));
+    const toggle = el("input", "dp-toggle");
+    toggle.type = "checkbox"; toggle.checked = Boolean(state[key]);
+    toggle.addEventListener("change", () => save({ [key]: toggle.checked }));
+    row.append(detail, toggle);
+    return row;
+  }
+  function renderPanel() {
+    if (!activeTab) return;
+    const target = getContentParent();
+    if (!target) { closePanel(); return; }
+    document.getElementById("dp-settings-panel")?.remove();
+    const panel = el("section", "dp-panel");
+    panel.id = "dp-settings-panel";
+    const header = el("header", "dp-hero");
+    header.append(el("span", "dp-version", "VERSION 0.1.0"), el("h2", "", "Discord+ Settings"), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
+    panel.append(header);
+    const general = el("section", "dp-section");
+    general.append(el("h3", "", "General"));
+    const enabled = el("label", "dp-feature-row");
+    const description = el("span", "dp-feature-detail");
+    description.append(el("strong", "", "Enable Discord+"), el("small", "", "Switch all Discord+ appearance features on or off."));
+    const toggle = el("input", "dp-toggle");
+    toggle.type = "checkbox"; toggle.checked = state.enabled;
+    toggle.addEventListener("change", () => save({ enabled: toggle.checked }));
+    enabled.append(description, toggle);
+    general.append(enabled);
+    const appearance = el("section", "dp-section");
+    appearance.append(el("h3", "", "Appearance"));
+    for (const key of ["compactMessages", "hideGiftButton", "reduceMotion", "roundedCorners"]) appearance.append(makeToggle(key));
+    const accentRow = el("label", "dp-feature-row");
+    const accentDetail = el("span", "dp-feature-detail");
+    accentDetail.append(el("strong", "", "Accent color"), el("small", "", "The accent used inside Discord+ Settings."));
+    const picker = el("input", "dp-color-input");
+    picker.type = "color"; picker.value = state.accentColor;
+    picker.addEventListener("input", () => save({ accentColor: picker.value }));
+    accentRow.append(accentDetail, picker);
+    appearance.append(accentRow);
+    panel.append(general, appearance, el("footer", "dp-footer", "Discord+ is an independent community extension, not affiliated with Discord."));
+    target.append(panel);
+    selectTab(true);
+  }
+  function applyFeatures() {
+    const enabled = state.enabled;
+    document.documentElement.classList.toggle("dp-compact", enabled && state.compactMessages);
+    document.documentElement.classList.toggle("dp-hide-gifts", enabled && state.hideGiftButton);
+    document.documentElement.classList.toggle("dp-reduce-motion", enabled && state.reduceMotion);
+    document.documentElement.classList.toggle("dp-rounded", enabled && state.roundedCorners);
+    document.documentElement.style.setProperty("--dp-accent", state.accentColor);
+  }
+  async function save(changes) {
+    Object.assign(state, changes);
+    applyFeatures();
+    try { await chrome.storage.sync.set(changes); }
+    catch (err) { console.warn("[Discord+] Could not sync preferences:", err); }
+  }
+  function patchSettings() {
+    if (internalUpdate) return;
+    internalUpdate = true;
+    try {
+      if (activeTab) {
+        const panel = document.getElementById("dp-settings-panel");
+        if (!panel || !getContentParent()?.contains(panel)) closePanel();
+      }
+      maybeInject();
+    } finally { internalUpdate = false; }
+  }
+  document.addEventListener("click", event => {
+    if (!activeTab) return;
+    const tab = event.target instanceof Element ? event.target.closest('[role="tab"], [class*="side"] [class*="item"]') : null;
+    if (tab && !tab.closest("#dp-sidebar-entry") && findSidebar()?.contains(tab)) closePanel();
+  }, true);
+  const observer = new MutationObserver(() => {
+    clearTimeout(debounce);
+    debounce = setTimeout(patchSettings, 140);
+  });
+  chrome.storage.sync.get(defaults, stored => {
+    for (const [key, value] of Object.entries(defaults)) if (typeof value === typeof stored[key]) state[key] = stored[key];
+    if (!/^#[\da-f]{6}$/i.test(state.accentColor)) state.accentColor = defaults.accentColor;
+    applyFeatures();
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    patchSettings();
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "sync") return;
+    for (const [key, info] of Object.entries(changes)) if (key in defaults) state[key] = info.newValue ?? defaults[key];
+    applyFeatures();
+    if (activeTab) renderPanel();
+  });
+  window.addEventListener("pagehide", () => observer.disconnect(), { once: true });
+})();

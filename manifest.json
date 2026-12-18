@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Discord+",
+  "description": "Extra customization and quality-of-life features for Discord Web.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "102",
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://discord.com/app",
+        "https://discord.com/channels/*"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "css": [
+        "src/styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Discord+ • Open Discord"
+  }
+}
