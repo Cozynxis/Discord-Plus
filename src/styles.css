@@ -204,3 +204,17 @@ html.dp-gradient-theme #app-mount :is([class^="sidebar_"],[class^="guilds_"],[cl
 }
 html.dp-gradient-theme #app-mount [class^="members_"] [class^="member_"]:hover{background-color:rgba(255,255,255,.07)!important}
 html.dp-gradient-theme #app-mount [role="dialog"]{background-color:var(--dp-bg3)!important}
+
+/* Solid creator: coherent derived surfaces without changing the selected palette. */
+html.dp-custom-editor-theme:not(.dp-gradient-theme) {
+ --dp-card:color-mix(in srgb,var(--dp-bg) 65%,var(--dp-bg3));
+ --dp-input:color-mix(in srgb,var(--dp-bg) 45%,var(--dp-bg3));
+ --dp-header:color-mix(in srgb,var(--dp-bg) 35%,var(--dp-bg2));
+}
+html.dp-custom-editor-theme:not(.dp-gradient-theme) #app-mount :is([class^="chat_"] > [class^="title_"],[class^="chat_"] > [class^="container_"],[class^="membersWrap_"],[class^="members_"]):not(:is([role="dialog"],[class*="userProfile"],[class*="popout"]) *){background-color:var(--dp-header)!important}
+html.dp-custom-editor-theme:not(.dp-gradient-theme) #app-mount [class^="members_"] [class^="member_"]{background-color:transparent!important}
+html.dp-custom-editor-theme:not(.dp-gradient-theme) #app-mount [class^="members_"] [class^="member_"]:hover{background-color:rgba(255,255,255,.07)!important}
+html.dp-custom-editor-theme:not(.dp-gradient-theme) #app-mount :is([class^="embedFull_"],[class^="channelTextArea_"],[class^="scrollableContainer_"]):not(:is([role="dialog"],[class*="userProfile"],[class*="popout"]) *){background-color:var(--dp-card)!important}
+html.dp-custom-editor-theme:not(.dp-gradient-theme) #app-mount [class^="channelTextArea_"] [class^="scrollableContainer_"]{background-color:var(--dp-input)!important}
+html.dp-custom-editor-theme:not(.dp-gradient-theme) #app-mount [class^="divider_"] [class^="content_"]{background-color:var(--dp-bg)!important}
+html.dp-custom-editor-theme:not(.dp-gradient-theme) :is(body,#app-mount,[class*="theme-dark"],[class*="theme-light"]){--background-modifier-hover:rgba(255,255,255,.055)!important;--background-modifier-active:rgba(255,255,255,.085)!important;--background-modifier-selected:rgba(255,255,255,.10)!important}
