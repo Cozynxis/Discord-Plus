@@ -80,7 +80,7 @@
           <label>Description<textarea id="new-description" minlength="3" maxlength="5000" required placeholder="Tell us what you have in mind..."></textarea></label>
           <button class="button primary" type="submit" id="idea-submit">Post idea</button>
           <p class="ideas-alert" id="idea-feedback" role="status"></p>
-          <p class="ideas-note">Keep suggestions respectful. Don't include passwords, contact details or other private information. Attachments are not enabled yet.</p>
+          <p class="ideas-note">Keep suggestions respectful. Don't include passwords, contact details or other private information. Attachments are not enabled yet. <a href="privacy.html">Community privacy</a>.</p>
         </form>
         <div class="ideas-panel" style="margin-top:16px">
           <h2>Community roadmap</h2>
@@ -92,12 +92,8 @@
   </main>
   <footer class="wrap"><span>Discord+ · Independent community project</span><a href="https://github.com/Cozynxis/Discord-Plus">GitHub</a></footer>
   <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+    import { db } from "./supabase.js";
 
-    const db = createClient(
-      "https://bqbphhzlulrlyakztzic.supabase.co",
-      "sb_publishable_L3iHyoSEPIYpHzQ0hO1nGg_ukQHkRLj"
-    );
 
     const list = document.querySelector("#idea-list");
     const search = document.querySelector("#idea-search");
