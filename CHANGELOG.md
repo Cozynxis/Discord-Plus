@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Added device selection to support tickets and restricted new tickets to Chrome.
 - Refined the support ticket creation button and spacing above ticket filters.
 - Fixed support page spacing, responsive ticket layout, empty states and dialog form alignment.
 - Added private support ticket workspace, chat, attachments and administrator status controls.
