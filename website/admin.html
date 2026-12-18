@@ -30,8 +30,9 @@
       <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
       <button class="button primary">Sign in</button>
     </form>
-    <div id="dashboard" hidden>
-      <div class="toolbar"><button class="button" id="ideas-tab">Ideas</button><button class="button" id="statuses-tab">Roadmap statuses</button><button class="button" id="logout">Sign out</button></div>
+    <div id="dashboard" class="admin-layout" hidden>
+      <div class="panel admin-sidebar"><button class="button" id="ideas-tab">Ideas</button><button class="button" id="statuses-tab">Roadmap statuses</button><button class="button" id="logout">Sign out</button></div>
+      <div class="admin-content">
       <section id="ideas-panel"><h2>Manage ideas</h2><div id="entries"></div></section>
       <section id="statuses-panel" hidden>
         <form class="panel" id="new-status">
@@ -43,6 +44,7 @@
         </form>
         <div id="statuses"></div>
       </section>
+      </div>
     </div>
   </main>
   <footer class="wrap"><span>Discord+ · Independent project</span><a href="privacy.html">Community privacy</a><a href="admin.html">Admin</a></footer>

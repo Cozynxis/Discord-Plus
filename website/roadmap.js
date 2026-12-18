@@ -18,7 +18,11 @@ async function load() {
     const lane = element("section", undefined, "lane");
     lane.style.borderTopColor = statusColor(status.color);
     const entries = ideas.data.filter(idea => idea.status_id === status.id);
-    lane.append(element("h2", status.name + " · " + entries.length));
+    const header = element("div", undefined, "lane-header");
+    const dot = element("span", undefined, "lane-dot");
+    dot.style.backgroundColor = statusColor(status.color);
+    header.append(dot, element("h2", status.name), element("span", String(entries.length), "lane-count"));
+    lane.append(header);
     for (const idea of entries) {
       const card = element("article", undefined, "entry");
       card.append(element("h3", idea.title), element("p", idea.description.slice(0, 180)));
@@ -27,7 +31,7 @@ async function load() {
       card.append(link);
       lane.append(card);
     }
-    if (!entries.length) lane.append(element("p", "No ideas yet."));
+    if (!entries.length) lane.append(element("div", "No ideas in this status yet.", "lane-empty"));
     board.append(lane);
   }
   notice.textContent = "";
