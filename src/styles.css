@@ -236,3 +236,38 @@ html.dp-gradient-theme #app-mount :is([class^="chat_"] > [class^="title_"],[clas
 html.dp-gradient-theme [role="dialog"]:has(#dp-panel) :is([class^="contentBody_"],[class^="contentHeader_"]){background-color:color-mix(in srgb,var(--dp-bg) 80%,#101018)!important}
 html.dp-gradient-theme [role="dialog"]:has(#dp-panel) #dp-panel{background-color:transparent!important}
 html.dp-gradient-theme :is(body,#app-mount,[class*="theme-dark"],[class*="theme-light"]){--channels-default:#c4c6d0!important;--text-muted:#b9bbc6!important;--text-secondary:#c8cad3!important;--interactive-normal:#c4c6d0;--background-modifier-hover:#ffffff0d;--background-modifier-selected:#ffffff18}
+
+/* Overview only: no theme engine changes. */
+.dp-overview{color:var(--text-normal,#dbdee1);min-width:0;animation:dpOverviewIn .28s ease both}
+.dp-overview-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 12px 28px;gap:8px;border-bottom:1px solid var(--background-modifier-accent,#ffffff18)}
+.dp-overview-logo{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 5px 18px #9865ff55);animation:dpOverviewLogo 3s ease-in-out infinite}
+.dp-overview-hero h1{font-size:38px;line-height:1.15;font-weight:800;margin:0;color:var(--header-primary,#fff);letter-spacing:-1px}
+.dp-overview-author{font-size:15px;font-weight:600;color:var(--text-normal,#dbdee1);text-decoration:none}
+.dp-overview-link{font-size:13px;color:var(--text-link,#00a8fc);text-decoration:none}
+.dp-overview-link:hover,.dp-overview-author:hover{text-decoration:underline}
+.dp-overview-hero p{max-width:470px;margin:8px 0 3px;line-height:1.6;font-size:14px;color:var(--text-muted,#949ba4)}
+.dp-overview-version,.dp-release-stage{font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 9px;border-radius:5px;background:var(--background-modifier-hover,#ffffff12);color:var(--text-normal,#dbdee1)}
+.dp-overview-note{font-size:11px;color:var(--text-muted,#949ba4);margin-top:5px}
+.dp-news{padding:24px 0 12px}
+.dp-news h2{text-align:center;font-size:25px;font-weight:750;color:var(--header-primary,#fff);margin:0}
+.dp-news-sub{text-align:center;color:var(--text-muted,#949ba4);font-size:13px;margin:7px 0 18px}
+.dp-release-nav{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.dp-release-list{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:thin;padding:3px}
+.dp-release-arrow,.dp-release-choice{border:1px solid var(--background-modifier-accent,#ffffff18);background:var(--background-secondary,#2b2d31);color:var(--text-normal,#dbdee1);border-radius:6px;padding:8px 12px;cursor:pointer;flex-shrink:0;font:inherit;font-size:13px;transition:background .15s,border-color .15s}
+.dp-release-arrow{font-size:20px;line-height:18px;padding:6px 10px}
+.dp-release-arrow:disabled{opacity:.3;cursor:default}
+.dp-release-choice[aria-pressed="true"]{border-color:var(--dp-accent,#5865f2);background:var(--background-modifier-selected,#ffffff18);font-weight:700}
+.dp-release-choice:hover,.dp-release-arrow:not(:disabled):hover{background:var(--background-modifier-hover,#ffffff12)}
+.dp-release-frame{border:1px solid var(--background-modifier-accent,#ffffff18);border-radius:10px;background:var(--background-secondary,#2b2d31);padding:20px}
+.dp-release-content{animation:dpOverviewIn .2s ease both}
+.dp-release-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.dp-release-number{font-size:12px;color:var(--text-muted,#949ba4);font-weight:600}
+.dp-release-frame h3{font-size:22px;font-weight:750;color:var(--header-primary,#fff);margin:0 0 7px}
+.dp-release-frame p{font-size:14px;line-height:1.5;color:var(--text-muted,#949ba4);margin:0}
+.dp-release-group{border-top:1px solid var(--background-modifier-accent,#ffffff18);margin-top:16px;padding-top:13px}
+.dp-release-group h4{font-size:14px;font-weight:700;color:var(--header-primary,#fff);margin:0 0 8px}
+.dp-release-group ul{list-style:disc;padding-left:19px;margin:0;font-size:14px;line-height:1.55}
+.dp-release-group li+li{margin-top:5px}
+@keyframes dpOverviewIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dpOverviewLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.dp-overview,.dp-overview-logo,.dp-release-content{animation:none}}

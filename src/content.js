@@ -114,6 +114,25 @@
       button.setAttribute("aria-selected", String(selected));
     }
   }
+  const releases = [
+    {version:"0.1.31",name:"Personalization Beta",stage:"BETA",description:"The first public test of Discord+. Make Discord Web feel like your own.",groups:[
+      {title:"Personalization",items:["Choose from built-in themes or create your own Solid and Gradient themes.","Fine-tune theme brightness and gradient direction.","Customize accent colors and fonts with integrated Discord-style controls."]},
+      {title:"Discord+ experience",items:["Integrated settings with automatic saving.","A welcome screen and a dedicated overview with release notes."]}
+    ]}
+  ];
+  function buildOverview(){
+    const page=el("section","dp-overview"),hero=el("div","dp-overview-hero");
+    const logo=el("img","dp-overview-logo");logo.src=chrome.runtime.getURL("assets/icons/icon-128.png");logo.alt="Discord+ logo";
+    const author=el("a","dp-overview-author","Made by Cozynxis");author.href="https://github.com/Cozynxis";author.target="_blank";author.rel="noopener noreferrer";
+    const link=el("a","dp-overview-link","View GitHub profile ↗");link.href=author.href;link.target="_blank";link.rel="noopener noreferrer";
+    hero.append(logo,el("h1","","Discord+"),author,link,el("p","","Make Discord Web your own with personalized themes, colors and fonts. Your changes are saved automatically and applied locally."),el("span","dp-overview-version","v"+extensionVersion+" · Beta"),el("small","dp-overview-note","An independent community extension. Not affiliated with Discord."));
+    const news=el("section","dp-news"),heading=el("h2","","What's New"),nav=el("div","dp-release-nav"),list=el("div","dp-release-list"),prev=el("button","dp-release-arrow","‹"),next=el("button","dp-release-arrow","›"),frame=el("article","dp-release-frame");
+    prev.type=next.type="button";prev.setAttribute("aria-label","Previous versions");next.setAttribute("aria-label","Next versions");list.setAttribute("role","group");list.setAttribute("aria-label","Release versions");
+    const sync=()=>{prev.disabled=list.scrollLeft<=1;next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1;};
+    prev.onclick=()=>list.scrollBy({left:-220,behavior:"smooth"});next.onclick=()=>list.scrollBy({left:220,behavior:"smooth"});list.addEventListener("scroll",sync,{passive:true});
+    function show(index){const release=releases[index];list.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));const content=el("div","dp-release-content"),top=el("div","dp-release-top");top.append(el("span","dp-release-number","v"+release.version),el("span","dp-release-stage",release.stage));content.append(top,el("h3","",release.name),el("p","",release.description));for(const group of release.groups){const block=el("section","dp-release-group"),ul=el("ul");for(const item of group.items)ul.append(el("li","",item));block.append(el("h4","",group.title),ul);content.append(block);}frame.replaceChildren(content);}
+    releases.forEach((release,index)=>{const b=el("button","dp-release-choice","v"+release.version);b.type="button";b.onclick=()=>show(index);list.append(b);});nav.append(prev,list,next);news.append(heading,el("p","dp-news-sub","Explore the latest improvements and previous releases."),nav,frame);page.append(hero,news);show(0);requestAnimationFrame(sync);return page;
+  }
   function renderPanel() {
     if (!activeTab || !chrome.runtime?.id) return;
     const target = getContentParent();
@@ -124,10 +143,7 @@
     panel.id = "dp-settings-panel";
     const header = el("header", "dp-hero");
     header.append(el("span", "dp-version", "VERSION " + extensionVersion), el("h2", "", section), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
-    panel.append(header);
-    const overview = el("section", "dp-section");
-    overview.append(el("h3", "", "Welcome to Discord+"), el("p", "", "New features will appear here as they are added."));
-    if(section==="Personalization") panel.append(personalization()); else panel.append(overview);
+    if(section==="Personalization") panel.append(header,personalization()); else panel.append(buildOverview());
     const inner = el("div", "dp-inner");
     inner.append(...panel.children);
     panel.append(inner);
