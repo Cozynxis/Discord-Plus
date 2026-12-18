@@ -3,17 +3,12 @@
   "use strict";
   if (window.__discordPlusLoaded) return;
   window.__discordPlusLoaded = true;
-  const defaults = { enabled: true, compactMessages: false, hideGiftButton: false, reduceMotion: false, roundedCorners: true, accentColor: "#5865f2" };
-  const names = {
-    compactMessages: ["Compact messages", "Make the spacing between chat messages smaller."],
-    hideGiftButton: ["Hide gift button", "Hide the gift button next to the chat composer."],
-    reduceMotion: ["Reduce animations", "Reduce transitions and animations in Discord."],
-    roundedCorners: ["Rounded interface", "Give menus, panels and dialogs rounder corners."]
-  };
+  const defaults = {};
+  const names = {};
   const state = { ...defaults };
   let activeTab = false;
   let section = "Overview";
-  const sections = ["Overview","General","Appearance","Chat","Accessibility"];
+  const sections = ["Overview"];
   let previousPanel = null;
   let sidebarNode = null;
   let debounce = 0;
@@ -108,16 +103,6 @@
       button.setAttribute("aria-selected", String(selected));
     }
   }
-  function makeToggle(key) {
-    const row = el("label", "dp-feature-row");
-    const detail = el("span", "dp-feature-detail");
-    detail.append(el("strong", "", names[key][0]), el("small", "", names[key][1]));
-    const toggle = el("input", "dp-toggle");
-    toggle.type = "checkbox"; toggle.dataset.key = key; toggle.checked = Boolean(state[key]);
-    toggle.addEventListener("change", () => save({ [key]: toggle.checked }));
-    row.append(detail, toggle);
-    return row;
-  }
   function renderPanel() {
     if (!activeTab) return;
     const target = getContentParent();
@@ -127,55 +112,16 @@
     const panel = el("section", "dp-panel");
     panel.id = "dp-settings-panel";
     const header = el("header", "dp-hero");
-    header.append(el("span", "dp-version", "VERSION 0.1.4"), el("h2", "", section), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
+    header.append(el("span", "dp-version", "VERSION 0.1.5"), el("h2", "", section), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
     panel.append(header);
-    const general = el("section", "dp-section");
-    general.append(el("h3", "", "General"));
-    const enabled = el("label", "dp-feature-row");
-    const description = el("span", "dp-feature-detail");
-    description.append(el("strong", "", "Enable Discord+"), el("small", "", "Switch all Discord+ appearance features on or off."));
-    const toggle = el("input", "dp-toggle");
-    toggle.type = "checkbox"; toggle.dataset.key = "enabled"; toggle.checked = state.enabled;
-    toggle.addEventListener("change", () => save({ enabled: toggle.checked }));
-    enabled.append(description, toggle);
-    general.append(enabled);
-    const appearance = el("section", "dp-section");
-    appearance.append(el("h3", "", "Appearance"));
-    appearance.append(makeToggle("roundedCorners"));
-    const accentRow = el("label", "dp-feature-row");
-    const accentDetail = el("span", "dp-feature-detail");
-    accentDetail.append(el("strong", "", "Accent color"), el("small", "", "The accent used inside Discord+ Settings."));
-    const picker = el("input", "dp-color-input");
-    picker.type = "color"; picker.value = state.accentColor;
-    picker.addEventListener("input", () => save({ accentColor: picker.value }));
-    accentRow.append(accentDetail, picker);
-    appearance.append(accentRow);
-    const chat = el("section", "dp-section");
-    chat.append(el("h3", "", "Chat preferences"), makeToggle("compactMessages"), makeToggle("hideGiftButton"));
-    const accessibility = el("section", "dp-section");
-    accessibility.append(el("h3", "", "Motion"), makeToggle("reduceMotion"));
     const overview = el("section", "dp-section");
-    overview.append(el("h3", "", "Welcome to Discord+"), el("p", "", "Choose a category in the sidebar to customize your Discord experience."));
-    panel.append(({Overview:overview, General:general, Appearance:appearance, Chat:chat, Accessibility:accessibility})[section], el("footer", "dp-footer", "Discord+ is an independent community extension, not affiliated with Discord."));
+    overview.append(el("h3", "", "Welcome to Discord+"), el("p", "", "New features will appear here as they are added."));
+    panel.append(overview);
     const inner = el("div", "dp-inner");
     inner.append(...panel.children);
     panel.append(inner);
     target.append(panel);
     selectTab(true);
-  }
-  function applyFeatures() {
-    const enabled = state.enabled;
-    document.documentElement.classList.toggle("dp-compact", enabled && state.compactMessages);
-    document.documentElement.classList.toggle("dp-hide-gifts", enabled && state.hideGiftButton);
-    document.documentElement.classList.toggle("dp-reduce-motion", enabled && state.reduceMotion);
-    document.documentElement.classList.toggle("dp-rounded", enabled && state.roundedCorners);
-    document.documentElement.style.setProperty("--dp-accent", state.accentColor);
-  }
-  async function save(changes) {
-    Object.assign(state, changes);
-    applyFeatures();
-    try { await chrome.storage.sync.set(changes); }
-    catch (err) { console.warn("[Discord+] Could not sync preferences:", err); }
   }
   function patchSettings() {
     if (internalUpdate) return;
@@ -198,16 +144,10 @@
   });
   chrome.storage.sync.get(defaults, stored => {
     for (const [key, value] of Object.entries(defaults)) if (typeof value === typeof stored[key]) state[key] = stored[key];
-    if (!/^#[\da-f]{6}$/i.test(state.accentColor)) state.accentColor = defaults.accentColor;
-    applyFeatures();
+    for (const cls of ["dp-compact","dp-hide-gifts","dp-reduce-motion","dp-rounded"]) document.documentElement.classList.remove(cls);
     observer.observe(document.documentElement, { childList: true, subtree: true });
     patchSettings();
   });
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "sync") return;
-    for (const [key, info] of Object.entries(changes)) if (key in defaults) state[key] = info.newValue ?? defaults[key];
-    applyFeatures();
-    if (activeTab) { const panel = document.getElementById("dp-settings-panel"); if (panel) { const keys = ["enabled","compactMessages","hideGiftButton","reduceMotion","roundedCorners"]; panel.querySelectorAll(".dp-toggle").forEach((n,i)=>{n.checked=Boolean(state[n.dataset.key]);}); const color=panel.querySelector(".dp-color-input"); if(color && document.activeElement!==color) color.value=state.accentColor; } }
-  });
+
   window.addEventListener("pagehide", () => observer.disconnect(), { once: true });
 })();
