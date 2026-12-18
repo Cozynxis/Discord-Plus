@@ -1,1 +1,32 @@
 .ticket-workspace{margin:24px 0;padding:24px}.ticket-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ticket-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}.ticket-row small{flex:1;color:var(--muted)}.ticket-dialog{width:min(760px,94vw);max-height:88dvh;overflow:auto;margin:auto;box-sizing:border-box;color:var(--text);background:var(--panel)}.ticket-dialog::backdrop{background:#080811bb;backdrop-filter:blur(5px)}.ticket-dialog textarea{width:100%;min-height:90px;box-sizing:border-box}.ticket-messages{max-height:40vh;overflow:auto;display:grid;gap:10px;margin:16px 0}.ticket-message{background:#ffffff08;padding:14px;border-radius:12px;overflow-wrap:anywhere}.ticket-message small{display:block;color:var(--muted)}.ticket-message p,.ticket-description{white-space:pre-wrap;overflow-wrap:anywhere}.ticket-error{color:#ff9aab}.ticket-dialog[open]{animation:ticket-in .2s ease}@keyframes ticket-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.ticket-dialog[open]{animation:none}}
+/* Override the landing-page section spacing only for support. */
+.support-page { padding-top:36px; padding-bottom:48px; }
+.support-intro { margin-bottom:24px; }
+.support-intro p { margin-bottom:0; }
+.support-page > section.ticket-workspace { padding:24px; margin:0 0 24px; }
+.ticket-workspace { min-width:0; }
+.ticket-head h2 { margin:0; font-size:22px; }
+.ticket-head + .ticket-head { margin-top:16px; }
+#ticket-notice:empty,.ticket-error:empty { display:none; }
+#ticket-notice:not(:empty) { margin:12px 0; overflow-wrap:anywhere; }
+#ticket-search { flex:1 1 200px; min-width:0; }
+#ticket-filter { flex:0 1 160px; }
+#ticket-list { margin-top:16px; }
+#ticket-list > p { padding:24px 12px; margin:0; text-align:center; border:1px dashed var(--line); border-radius:10px; }
+.ticket-row strong { flex:1 1 180px; overflow-wrap:anywhere; }
+.ticket-row small { flex:1 1 160px; }
+.support-links { gap:16px; }
+.support-links article { display:flex; flex-direction:column; align-items:flex-start; padding:20px; min-width:0; }
+.support-links article h3 { margin-top:0; }
+.support-links article p { margin-bottom:16px; flex:1; }
+.support-faq { margin-top:24px; }
+.support-faq h2 { margin-top:0; }
+.ticket-dialog:not([open]) { display:none; }
+.ticket-dialog { position:fixed; inset:0; padding:24px; border:1px solid var(--line); }
+.ticket-dialog .ticket-head { margin-bottom:16px; }
+.ticket-dialog label { display:grid; gap:6px; margin:12px 0; }
+.ticket-dialog input:not([type=file]),.ticket-dialog select,.ticket-dialog textarea { width:100%; min-width:0; }
+.ticket-dialog input[type=file] { width:100%; margin:8px 0; }
+.ticket-dialog form > small { display:block; margin-bottom:12px; }
+.ticket-dialog .ticket-messages { min-height:100px; padding:8px; border:1px solid var(--line); border-radius:12px; }
+@media(max-width:760px){.support-page > section.ticket-workspace{padding:16px}.support-links{grid-template-columns:1fr}.ticket-dialog{padding:16px}.ticket-head{align-items:stretch}.ticket-row .button{width:100%}}
