@@ -12,7 +12,7 @@
   function validColor(v){return typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);}
   function normalizeCustom(v){return {colors:customDefault.colors.map((c,i)=>validColor(v?.colors?.[i])?v.colors[i]:c),end:validColor(v?.end)?v.end:customDefault.end,gradient:v?.gradient===true,brightness:Number.isFinite(v?.brightness)?Math.max(0,Math.min(100,v.brightness)):35,angle:Number.isFinite(v?.angle)?Math.max(0,Math.min(360,v.angle)):135};}
   function mixColor(a,b,t){return "#"+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,"0")).join("");}
-  function tone(c){return mixColor("#101018",c,custom.brightness/100);}
+  function tone(c){return mixColor("#101018",c,custom.gradient?Math.pow(custom.brightness/100,1.45):custom.brightness/100);}
   function gradientPalette(){const a=tone(custom.colors[0]),b=tone(custom.end);return [mixColor(a,b,.5),mixColor(a,b,.35),mixColor(a,b,.65)];}
   function currentPalette(){return state.theme==="Custom"?(custom.gradient?gradientPalette():custom.colors.map(tone)):themes[state.theme];}
   let activeTab = false;

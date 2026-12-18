@@ -222,3 +222,17 @@ html.dp-custom-editor-theme:not(.dp-gradient-theme) #app-mount :is([class^="embe
 html.dp-custom-editor-theme:not(.dp-gradient-theme) #app-mount [class^="channelTextArea_"] [class^="scrollableContainer_"]{background-color:var(--dp-input)!important}
 html.dp-custom-editor-theme:not(.dp-gradient-theme) #app-mount [class^="divider_"] [class^="content_"]{background-color:var(--dp-bg)!important}
 html.dp-custom-editor-theme:not(.dp-gradient-theme) :is(body,#app-mount,[class*="theme-dark"],[class*="theme-light"]){--background-modifier-hover:rgba(255,255,255,.055)!important;--background-modifier-active:rgba(255,255,255,.085)!important;--background-modifier-selected:rgba(255,255,255,.10)!important}
+
+/* Gradient workspace: aligned viewport colors with distinct, dark panel layers. */
+html.dp-gradient-theme #app-mount :is([class^="sidebar_"],[class^="guilds_"],[class^="membersWrap_"],[class^="members_"],[class^="sidebarList_"],[class^="privateChannels_"]):not(:is([role="dialog"],[role="menu"],[class*="popout"]) *) {
+ background:linear-gradient(#10101838,#10101838),var(--dp-gradient) fixed center / 100vw 100vh no-repeat!important;
+}
+html.dp-gradient-theme #app-mount :is([class^="sidebarList_"],[class^="privateChannels_"],[class^="members_"]):is([class^="sidebar_"] *,[class^="membersWrap_"] *) {
+ background:transparent!important;
+}
+html.dp-gradient-theme #app-mount :is([class^="chat_"] > [class^="title_"],[class^="chat_"] > [class^="container_"],[class^="panels_"],[class^="channelTextArea_"],[class^="scrollableContainer_"],[class^="embedFull_"]):not(:is([role="dialog"],[class*="popout"],[class*="userProfile"]) *) {
+ background-color:color-mix(in srgb,var(--dp-bg) 75%,#101018)!important;
+}
+html.dp-gradient-theme [role="dialog"]:has(#dp-panel) :is([class^="contentBody_"],[class^="contentHeader_"]){background-color:color-mix(in srgb,var(--dp-bg) 80%,#101018)!important}
+html.dp-gradient-theme [role="dialog"]:has(#dp-panel) #dp-panel{background-color:transparent!important}
+html.dp-gradient-theme :is(body,#app-mount,[class*="theme-dark"],[class*="theme-light"]){--channels-default:#c4c6d0!important;--text-muted:#b9bbc6!important;--text-secondary:#c8cad3!important;--interactive-normal:#c4c6d0;--background-modifier-hover:#ffffff0d;--background-modifier-selected:#ffffff18}
