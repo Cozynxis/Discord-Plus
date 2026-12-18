@@ -236,3 +236,48 @@ button:focus-visible {
     padding: 6px 8px;
   }
 }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.admin-sidebar {
+  position: sticky;
+  top: 94px;
+  padding: 12px;
+}
+.admin-sidebar .button {
+  border-color: transparent;
+  background: transparent;
+}
+.admin-sidebar .button:hover {
+  background: #302943;
+}
+.admin-sidebar #logout {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  color: #ff9aab;
+}
+.admin-content {
+  min-width: 0;
+}
+#login {
+  padding: 32px;
+  border-radius: 20px;
+}
+#login input {
+  width: 100%;
+}
+#login button {
+  width: 100%;
+}
+#dashboard .panel p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width: 720px) {
+  .admin-sidebar {
+    position: static;
+  }
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="../">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · Discord+</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="community.css">
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="index.html"><img src="assets/icon.png" alt="">Discord+</a>
+      <div class="navlinks">
+        <a href="index.html">Home</a>
+        <a href="ideas.html">Idea Board</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="support.html">Support</a>
+      </div>
+    </nav>
+  </header>
+  <main class="wrap community-page">
+    <div class="eyebrow">PRIVATE WORKSPACE</div>
+    <h1>Admin Panel</h1>
+    <p>Manage community suggestions, discussions and roadmap statuses.</p>
+    <p id="notice" role="status"></p>
+    <form class="panel" id="login">
+      <h2>Administrator sign in</h2>
+      <label>Email<input type="email" name="email" autocomplete="username" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="button primary">Sign in</button>
+    </form>
+    <div id="dashboard" class="admin-layout" hidden>
+      <div class="panel admin-sidebar"><button class="button" id="ideas-tab" aria-pressed="true">Ideas</button><button class="button" id="statuses-tab" aria-pressed="false">Roadmap statuses</button><button class="button" id="logout">Sign out</button></div>
+      <div class="admin-content">
+      <section id="ideas-panel"><h2>Manage ideas</h2><div id="entries"></div></section>
+      <section id="statuses-panel" hidden>
+        <form class="panel" id="new-status">
+          <h2>Create status</h2>
+          <label>Name<input name="name" required maxlength="40"></label>
+          <label>Color<input name="color" type="color" value="#5865f2"></label>
+          <label>Position<input name="position" type="number" value="5" required></label>
+          <button class="button primary">Add status</button>
+        </form>
+        <div id="statuses"></div>
+      </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap"><span>Discord+ · Independent project</span><a href="privacy.html">Community privacy</a></footer>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

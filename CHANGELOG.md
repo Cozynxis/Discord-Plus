@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Removed public admin navigation links, added the /admin/ route, and polished the sticky admin navigation and sign-in screen.
 - Refined community navigation, idea cards, anonymous comment layout, roadmap columns and admin dashboard styling.
 - Replaced the long homepage with a compact landing page and unified Home, Idea Board, Roadmap and Support navigation.
 - Added separate Roadmap, Support, Community Privacy and Admin pages with shared Supabase integration and moderation controls.

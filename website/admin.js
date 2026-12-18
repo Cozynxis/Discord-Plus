@@ -150,11 +150,15 @@ $("#logout").addEventListener("click", async () => {
 });
 
 $("#ideas-tab").addEventListener("click", () => {
+  $("#ideas-tab").setAttribute("aria-pressed", "true");
+  $("#statuses-tab").setAttribute("aria-pressed", "false");
   $("#ideas-panel").hidden = false;
   $("#statuses-panel").hidden = true;
 });
 
 $("#statuses-tab").addEventListener("click", () => {
+  $("#ideas-tab").setAttribute("aria-pressed", "false");
+  $("#statuses-tab").setAttribute("aria-pressed", "true");
   $("#ideas-panel").hidden = true;
   $("#statuses-panel").hidden = false;
 });
