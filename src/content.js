@@ -11,7 +11,8 @@
   let custom = structuredClone(customDefault);
   function validColor(v){return typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);}
   function normalizeCustom(v){return {colors:customDefault.colors.map((c,i)=>validColor(v?.colors?.[i])?v.colors[i]:c),end:validColor(v?.end)?v.end:customDefault.end,gradient:v?.gradient===true,angle:Number.isFinite(v?.angle)?Math.max(0,Math.min(360,v.angle)):135};}
-  function currentPalette(){return state.theme==="Custom"?custom.colors:themes[state.theme];}
+  function gradientPalette(){const mix=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,"0")).join("");const a=mix(custom.colors[0],"#101018",.65),b=mix(custom.end,"#101018",.65);return [mix(a,b,.5),mix(a,b,.35),mix(a,b,.65)];}
+  function currentPalette(){return state.theme==="Custom"?(custom.gradient?gradientPalette():custom.colors):themes[state.theme];}
   let activeTab = false;
   let section = "Overview";
   const sections = ["Overview","Personalization"];
@@ -170,7 +171,7 @@
     root.classList.toggle("dp-custom-theme",Boolean(palette));
     ["--dp-bg","--dp-bg2","--dp-bg3"].forEach((k,i)=>palette?root.style.setProperty(k,palette[i]):root.style.removeProperty(k));
     root.classList.toggle("dp-gradient-theme",state.theme==="Custom"&&custom.gradient);
-    if(state.theme==="Custom"&&custom.gradient)root.style.setProperty("--dp-gradient",`linear-gradient(${custom.angle}deg, ${custom.colors[0]}, ${custom.end})`);else root.style.removeProperty("--dp-gradient");
+    if(state.theme==="Custom"&&custom.gradient)root.style.setProperty("--dp-gradient",`linear-gradient(${custom.angle}deg, color-mix(in srgb, ${custom.colors[0]} 35%, #101018), color-mix(in srgb, ${custom.end} 35%, #101018))`);else root.style.removeProperty("--dp-gradient");
     const accent=/^#[0-9a-f]{6}$/i.test(state.accent)?state.accent:"";
     root.classList.toggle("dp-custom-accent",Boolean(accent));
     if(accent)root.style.setProperty("--dp-user-accent",accent);else root.style.removeProperty("--dp-user-accent");
@@ -209,13 +210,13 @@
     function read(){const [r,g,b]=get().slice(1).match(/../g).map(x=>parseInt(x,16)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;V=max;S=max?d/max:0;H=d?60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4):0;}
     function color(){const f=n=>{const k=(n+H/60)%6;return Math.round(255*(V-V*S*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,"0");};return "#"+f(5)+f(3)+f(1);}
     const buttons=["Chat","Sidebar","Surfaces","Gradient end"].map((name,i)=>{const b=el("button","dp-editor-color");b.type="button";const sw=el("span","dp-swatch");b.append(sw,el("span","",name));b.onclick=()=>{selected=i;read();picker.hidden=false;draw();};fields.append(b);return b;});
-    function draw(){solid.setAttribute("aria-pressed",String(!custom.gradient));gradient.setAttribute("aria-pressed",String(custom.gradient));buttons[3].hidden=!custom.gradient;direction.hidden=!custom.gradient;buttons.forEach((b,i)=>{b.firstChild.style.background=i===3?custom.end:custom.colors[i];b.setAttribute("aria-pressed",String(!picker.hidden&&selected===i));});preview.style.background=custom.gradient?`linear-gradient(${custom.angle}deg,${custom.colors[0]},${custom.end})`:custom.colors[0];preview.children[0].style.background=custom.colors[2];preview.children[1].style.background=custom.colors[1];label.textContent="Direction · "+custom.angle+"°";thumb.style.left=custom.angle/360*100+"%";track.setAttribute("aria-valuenow",String(custom.angle));sv.style.backgroundColor="hsl("+H+" 100% 50%)";dot.style.left=S*100+"%";dot.style.top=(1-V)*100+"%";hd.style.left=H/360*100+"%";hex.value=get();const card=cards.lastElementChild?.firstElementChild;if(card){custom.colors.forEach((v,i)=>card.style.setProperty("--p"+i,v));card.style.background=preview.style.background;}}
+    function draw(){solid.setAttribute("aria-pressed",String(!custom.gradient));gradient.setAttribute("aria-pressed",String(custom.gradient));buttons[1].hidden=custom.gradient;buttons[2].hidden=custom.gradient;buttons[0].lastChild.textContent=custom.gradient?"Gradient start":"Chat";buttons[3].hidden=!custom.gradient;direction.hidden=!custom.gradient;buttons.forEach((b,i)=>{b.firstChild.style.background=i===3?custom.end:custom.colors[i];b.setAttribute("aria-pressed",String(!picker.hidden&&selected===i));});preview.style.background=custom.gradient?`linear-gradient(${custom.angle}deg,color-mix(in srgb,${custom.colors[0]} 35%,#101018),color-mix(in srgb,${custom.end} 35%,#101018))`:custom.colors[0];preview.children[0].style.background=custom.gradient?"#0003":custom.colors[2];preview.children[1].style.background=custom.gradient?"#0002":custom.colors[1];label.textContent="Direction · "+custom.angle+"°";thumb.style.left=custom.angle/360*100+"%";track.setAttribute("aria-valuenow",String(custom.angle));sv.style.backgroundColor="hsl("+H+" 100% 50%)";dot.style.left=S*100+"%";dot.style.top=(1-V)*100+"%";hd.style.left=H/360*100+"%";hex.value=get();const card=cards.lastElementChild?.firstElementChild;if(card){(custom.gradient?gradientPalette():custom.colors).forEach((v,i)=>card.style.setProperty("--p"+i,v));card.style.background=preview.style.background;}}
     function commit(){savePersonal("theme","Custom");}
     function drag(n,fn){const update=e=>{const r=n.getBoundingClientRect();fn(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)));draw();applyPersonalization();};n.onpointerdown=e=>{n.setPointerCapture(e.pointerId);update(e);};n.onpointermove=e=>{if(n.hasPointerCapture(e.pointerId))update(e);};n.onpointerup=e=>{update(e);commit();};n.onpointercancel=commit;}
     drag(sv,(x,y)=>{S=x;V=1-y;set(color());});drag(hue,x=>{H=x*359.99;set(color());});drag(track,x=>{custom.angle=Math.round(x*360);});
     track.onkeydown=e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();custom.angle=e.key==="Home"?0:e.key==="End"?360:Math.max(0,Math.min(360,custom.angle+(e.key==="ArrowLeft"?-5:5)));draw();commit();};
     hex.onchange=()=>{if(validColor(hex.value)){set(hex.value);read();commit();}draw();};
-    solid.onclick=()=>{custom.gradient=false;if(selected===3){selected=0;read();}draw();commit();};gradient.onclick=()=>{custom.gradient=true;draw();commit();};
+    solid.onclick=()=>{custom.gradient=false;if(selected===3){selected=0;read();}draw();commit();};gradient.onclick=()=>{custom.gradient=true;if(selected===1||selected===2){selected=0;read();}draw();commit();};
     reset.onclick=()=>{custom=structuredClone(customDefault);selected=0;picker.hidden=true;read();draw();commit();};
     read();draw();return box;
   }
