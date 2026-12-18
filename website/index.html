@@ -36,25 +36,28 @@
       </div>
       <div class="home-preview">
         <div class="preview-top"><i></i><i></i><i></i><span>Discord+ · Personalization</span></div>
-        <div class="home-preview-body">
-          <img src="assets/icon.png" alt="">
-          <h2>Make it yours.</h2>
-          <div class="home-swatches"><span></span><span></span><span></span></div>
-          <div class="mockline"></div>
-          <div class="mockline short"></div>
-          <div class="mockbutton">Personalization</div>
+        <div class="demo" id="theme-demo" data-theme="violet">
+          <div class="demo-app"><div class="demo-servers"><b>+</b><span>✦</span><span>G</span></div><div class="demo-channels"><strong>Discord+ Lounge</strong><small>TEXT CHANNELS</small><span># general</span><span># themes</span><span># suggestions</span></div><div class="demo-chat"><strong># general</strong><div class="demo-message"><b>✦</b><div><strong>Discord+</strong><p>Welcome to your personalized space.</p></div></div><div class="demo-message"><b>G</b><div><strong>Guest</strong><p>Love this theme!</p></div></div><div class="demo-input">Message #general</div></div></div>
+          <div class="demo-controls"><span>Try a theme</span><button data-theme-choice="violet" aria-pressed="true">Violet</button><button data-theme-choice="ocean" aria-pressed="false">Ocean</button><button data-theme-choice="sunset" aria-pressed="false">Sunset</button><button data-theme-choice="midnight" aria-pressed="false">Midnight</button></div>
+          <label class="demo-slider">Accent color <input id="demo-accent" type="color" value="#b0a1ff"></label>
+          <label class="demo-slider">Text size <input id="demo-size" type="range" min="11" max="17" value="13"></label>
+          <small>Interactive website demo · does not change Discord itself.</small>
         </div>
       </div>
     </section>
+    <section class="home-section"><div class="eyebrow">PERSONALIZATION</div><h2>Make every detail yours.</h2><div class="feature-grid"><article class="home-card"><span class="feature-icon">◈</span><h3>Custom themes</h3><div class="feature-art theme-art"></div><p>Explore different looks and colors.</p></article><article class="home-card"><span class="feature-icon">✦</span><h3>Gradients & accents</h3><div class="feature-art gradient-art"></div><p>Give your interface a personal touch.</p></article><article class="home-card"><span class="feature-icon">Aa</span><h3>Typography</h3><div class="feature-art type-art">Aa <span>Discord+</span></div><p>Personalize how your text looks.</p></article></div></section>
+    <section class="home-section"><div class="eyebrow">COMMUNITY</div><h2>Help shape Discord+.</h2>
     <div class="home-links">
       <a class="home-card" href="/Discord-Plus/ideas/"><span class="feature-icon">✦</span><h3>Idea Board</h3><p>Share suggestions and join the discussion without an account.</p><span class="home-arrow">Explore ideas →</span></a>
       <a class="home-card" href="/Discord-Plus/roadmap/"><span class="feature-icon">◈</span><h3>Roadmap</h3><p>See accepted ideas, upcoming features and development progress.</p><span class="home-arrow">View roadmap →</span></a>
       <a class="home-card" href="/Discord-Plus/support/"><span class="feature-icon">?</span><h3>Support</h3><p>Find answers, get help and report issues.</p><span class="home-arrow">Get help →</span></a>
-    </div>
+    </div></section>
+    <section class="home-section home-faq"><div class="eyebrow">GET STARTED</div><h2>Good to know</h2><details><summary>What is Discord+?</summary><p>An independent browser extension for personalizing Discord Web.</p></details><details><summary>Can I suggest features?</summary><p>Yes. Visit the <a href="/Discord-Plus/ideas/">Idea Board</a> to share your suggestions.</p></details><details><summary>Where can I follow development?</summary><p>Check the <a href="/Discord-Plus/roadmap/">Roadmap</a> for current progress.</p></details></section>
   </main>
   <footer class="wrap">
     <span>Discord+ · Independent project, not affiliated with Discord.</span>
     <div class="footer-links"><a href="/Discord-Plus/privacy/">Privacy</a><a href="https://github.com/Cozynxis/Discord-Plus">GitHub</a></div>
   </footer>
+<script src="home.js" defer></script>
 </body>
 </html>

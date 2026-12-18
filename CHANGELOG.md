@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Expanded homepage with interactive theme, accent and text-size previews, feature cards, FAQ and entrance animations.
 - Redesigned admin workspace with overview, sidebar, editing dialogs, image moderation and renameable default status.
 - Fixed repeated profile editing, moved idea creation into a modal, added up to three compressed image attachments, and polished the roadmap.
 - Fixed navigation from the admin panel and all community pages to use canonical directory URLs instead of legacy HTML pages.
