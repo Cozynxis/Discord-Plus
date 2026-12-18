@@ -66,6 +66,17 @@
     .idea-comment-form button { align-self:flex-end; }
     .ideas-layout aside { align-self:start; position:sticky; top:90px; }
     @media(max-width:850px) { .ideas-layout { grid-template-columns:1fr; } .ideas-layout aside { position:static; grid-row:1; } }
+  
+    .profile-edit { display:flex; align-items:center; gap:9px; }
+    .profile-dialog { width:min(440px,92vw); color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:24px; }
+    .profile-dialog::backdrop { background:#080811bb; backdrop-filter:blur(4px); }
+    .profile-dialog h2 { margin-top:0; }
+    .profile-dialog .actions { display:flex; justify-content:flex-end; gap:8px; }
+    .idea-comment-form { background:#1b1b29; border:1px solid var(--line); border-radius:12px; padding:12px; gap:10px; }
+    .idea-comment-form textarea { box-sizing:border-box; border:1px solid #49445f; background:#12121d; color:var(--text); border-radius:9px; padding:12px; font:inherit; resize:vertical; min-height:100px; }
+    .composer-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .composer-footer small { color:var(--muted); }
+    .composer-identity { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; }
   </style>
 </head>
 <body>
@@ -89,6 +100,7 @@
             <h1>Idea Board<span style="color:var(--accent)">.</span></h1>
             <p>Share what Discord+ should build next. No account needed to suggest an idea or join the conversation.</p>
           </div>
+          <button type="button" class="button profile-edit" id="edit-profile" aria-label="Edit display profile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m16 3 5 5L8 21H3v-5z"/><path d="m13 6 5 5"/></svg><span id="profile-label">Anonymous</span></button>
         </div>
         <div class="ideas-panel ideas-filters">
           <input id="idea-search" type="search" placeholder="Search ideas..." aria-label="Search ideas">
@@ -114,6 +126,15 @@
     </div>
   </main>
   <footer class="wrap"><span>Discord+ · Independent community project</span><a href="https://github.com/Cozynxis/Discord-Plus">GitHub</a></footer>
+  <dialog class="profile-dialog ideas-panel" id="profile-dialog">
+    <form id="profile-form">
+      <h2>Edit community profile</h2>
+      <p class="ideas-note">Optional public nickname and icon. No account needed. Don't use your real name or contact details.</p>
+      <label>Username<input id="profile-name" maxlength="32" placeholder="Anonymous"></label>
+      <label>Icon<select id="profile-icon"><option value="">Default avatar</option><option>⭐</option><option>🎮</option><option>🚀</option><option>💜</option><option>🐱</option><option>🌙</option><option>⚡</option><option>🎧</option></select></label>
+      <div class="actions"><button type="button" class="button" id="profile-cancel">Cancel</button><button class="button primary" type="submit">Save profile</button></div>
+    </form>
+  </dialog>
   <script type="module">
     import { db } from "./supabase.js";
 
@@ -125,6 +146,34 @@
     const form = document.querySelector("#new-idea");
     let ideas = [];
     let statuses = [];
+    const icons = ["", "⭐", "🎮", "🚀", "💜", "🐱", "🌙", "⚡", "🎧"];
+    let profile = { name: "", icon: "" };
+    try {
+      const saved = JSON.parse(localStorage.getItem("discord-plus-community-profile") || "{}");
+      profile.name = typeof saved.name === "string" ? saved.name.trim().slice(0, 32) : "";
+      profile.icon = icons.includes(saved.icon) ? saved.icon : "";
+    } catch {}
+    const dialog = document.querySelector("#profile-dialog");
+    function updateIdentity() {
+      document.querySelector("#profile-label").textContent = profile.name || "Anonymous";
+      for (const identity of document.querySelectorAll(".composer-identity")) {
+        identity.replaceChildren(node("span", profile.icon || (profile.name || "A").charAt(0).toUpperCase(), "comment-avatar"), node("span", "Commenting as " + (profile.name || "Anonymous")));
+      }
+    }
+    document.querySelector("#edit-profile").addEventListener("click", () => {
+      document.querySelector("#profile-name").value = profile.name;
+      document.querySelector("#profile-icon").value = profile.icon;
+      dialog.showModal();
+    });
+    document.querySelector("#profile-cancel").addEventListener("click", () => dialog.close());
+    document.querySelector("#profile-form").addEventListener("submit", event => {
+      event.preventDefault();
+      profile = { name: document.querySelector("#profile-name").value.trim().slice(0, 32), icon: document.querySelector("#profile-icon").value };
+      try { localStorage.setItem("discord-plus-community-profile", JSON.stringify(profile)); } catch {}
+      updateIdentity();
+      dialog.close();
+    });
+    updateIdentity();
 
     function node(tag, text, className) {
       const element = document.createElement(tag);
@@ -178,7 +227,7 @@
     async function loadComments(idea, area) {
       area.replaceChildren(node("p", "Loading comments..."));
       const { data, error } = await db.from("comments")
-        .select("id,message,created_at").eq("idea_id", idea.id).order("created_at", { ascending: true });
+        .select("id,message,created_at,display_name,avatar_icon").eq("idea_id", idea.id).order("created_at", { ascending: true });
       area.replaceChildren();
       if (error) {
         area.append(node("p", "Comments are temporarily unavailable."));
@@ -188,9 +237,10 @@
       for (const comment of data) {
         const item = node("div", undefined, "idea-comment");
         const heading = node("div", undefined, "comment-heading");
-        const avatar = node("span", "A", "comment-avatar");
+        const name = comment.display_name || "Anonymous";
+        const avatar = node("span", icons.includes(comment.avatar_icon) && comment.avatar_icon ? comment.avatar_icon : name.charAt(0).toUpperCase(), "comment-avatar");
         avatar.setAttribute("aria-hidden", "true");
-        heading.append(avatar, node("span", "Anonymous"), node("time", dateString(comment.created_at)));
+        heading.append(avatar, node("span", name), node("time", dateString(comment.created_at)));
         item.append(heading, node("div", comment.message, "comment-body"));
         area.append(item);
       }
@@ -203,21 +253,33 @@
       message.setAttribute("aria-label", "Your comment");
       const submit = node("button", "Comment", "button primary");
       submit.type = "submit";
-      commentForm.append(message, submit);
+      const identity = node("div", undefined, "composer-identity");
+      const footer = node("div", undefined, "composer-footer");
+      const counter = node("small", "0 / 2000");
+      const notice = node("small", "");
+      notice.setAttribute("role", "status");
+      submit.disabled = true;
+      message.addEventListener("input", () => {
+        counter.textContent = message.value.length + " / 2000";
+        submit.disabled = !message.value.trim();
+      });
+      footer.append(counter, submit);
+      commentForm.append(identity, message, footer, notice);
       commentForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         const value = message.value.trim();
         if (!value) return;
         submit.disabled = true;
-        const { error: insertError } = await db.from("comments").insert({ idea_id: idea.id, message: value });
+        const { error: insertError } = await db.from("comments").insert({ idea_id: idea.id, message: value, display_name: profile.name || "Anonymous", avatar_icon: profile.icon });
         if (insertError) {
           submit.disabled = false;
-          window.alert("Could not post your comment. Please try again.");
+          notice.textContent = "Could not post your comment. Please try again.";
           return;
         }
         await loadComments(idea, area);
       });
       area.append(commentForm);
+      updateIdentity();
     }
 
     async function loadData() {

@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Added optional local community nicknames and avatar icons, public comment attribution, and a redesigned comment composer.
 - Removed public admin navigation links, added the /admin/ route, and polished the sticky admin navigation and sign-in screen.
 - Refined community navigation, idea cards, anonymous comment layout, roadmap columns and admin dashboard styling.
 - Replaced the long homepage with a compact landing page and unified Home, Idea Board, Roadmap and Support navigation.
