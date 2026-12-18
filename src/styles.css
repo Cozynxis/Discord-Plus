@@ -91,3 +91,5 @@
 @keyframes dp-welcome-spin{to{transform:rotate(360deg)}}
 @keyframes dp-welcome-glow{50%{box-shadow:0 0 48px #a855f7bb}}
 @media(prefers-reduced-motion:reduce){.dp-welcome-overlay,.dp-welcome-card,.dp-welcome-card::before,.dp-welcome-mark{animation:none!important}}
+
+.dp-brand-logo{display:block;width:96px;height:96px;object-fit:contain;margin:0 auto 22px;filter:drop-shadow(0 0 14px #a855f788)}
