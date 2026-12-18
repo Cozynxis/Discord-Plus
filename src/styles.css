@@ -29,3 +29,9 @@
 .dp-reduce-motion *, .dp-reduce-motion *::before, .dp-reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior:auto !important; }
 .dp-rounded [role="dialog"], .dp-rounded [role="menu"] { border-radius: 14px !important; }
 @media(max-width:700px) { #dp-settings-panel { padding: 32px 16px 70px; } .dp-feature-row {padding: 14px;} }
+
+/* Highlighted navigation item for the redesigned settings sidebar. */
+#dp-sidebar-entry { margin: 6px 0 10px; padding: 0; border: 0; }
+#dp-sidebar-entry .dp-side-item { display:flex; align-items:center; min-height:38px; width:100%; box-sizing:border-box; border:1px solid #a78bfa70; border-radius:8px; background:linear-gradient(115deg,#5126a0,#7438c9 65%,#a04fd0); color:#fff; font-weight:650; box-shadow:0 0 12px #9254ef45,inset 0 1px 0 #ffffff20; transition:filter .18s,box-shadow .18s; }
+#dp-sidebar-entry .dp-side-item:hover,#dp-sidebar-entry .dp-selected { filter:brightness(1.17); box-shadow:0 0 18px #a855f780; }
+#dp-settings-panel { overflow:auto; max-height:100%; flex:1; min-height:0; }
