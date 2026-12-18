@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Added admin ticket priorities, priority filtering and priority sorting.
 - Added separate support staff profiles, consistent chat alignment and improved ticket status controls.
 - Added compact inline image previews and a full-size image viewer to support chats.
 - Replaced ticket conversation dialogs with a dedicated responsive chat page and message composer.
