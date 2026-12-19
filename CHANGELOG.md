@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Configured the official Chrome Web Store extension ID in the manual publishing workflow.
 - Linked the official Chrome Web Store listing from the website and README.
 - Separated customer and admin ticket chat modes, including sender identity and ticket navigation.
 - Fixed guest chat initialization when optional admin controls are missing and refreshed the chat script cache.

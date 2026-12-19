@@ -78,7 +78,7 @@ jobs:
       - name: Publish to Chrome Web Store
         uses: wdzeng/chrome-extension@v2
         with:
-          extension-id: ${{ vars.CHROME_EXTENSION_ID }}
+          extension-id: jgancjhoihnobikhjmdnldagjpapahcp
           publisher-id: ${{ vars.CHROME_PUBLISHER_ID }}
           client-id: ${{ secrets.CHROME_CLIENT_ID }}
           client-secret: ${{ secrets.CHROME_CLIENT_SECRET }}
