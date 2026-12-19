@@ -16,7 +16,7 @@
 
 ### Install:
 
-[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/search/Discord%2B)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/jgancjhoihnobikhjmdnldagjpapahcp)
 ![Edge Soon](https://img.shields.io/badge/Microsoft_Edge-SOON-64748b?style=for-the-badge&logo=microsoftedge&logoColor=white)
 ![Firefox Soon](https://img.shields.io/badge/Firefox-SOON-64748b?style=for-the-badge&logo=firefoxbrowser&logoColor=white)
 
@@ -43,7 +43,9 @@ Discord+ is a free browser extension that enhances Discord Web with additional f
 
 Discord+ is designed for **Google Chrome** and **Discord Web**.
 
-The first public beta has been submitted to the Chrome Web Store for review. The store link will be added once available.
+The public beta is available on the [Chrome Web Store](https://chromewebstore.google.com/detail/jgancjhoihnobikhjmdnldagjpapahcp).
+
+Extension ID: `jgancjhoihnobikhjmdnldagjpapahcp`.
 
 Once installed:
 

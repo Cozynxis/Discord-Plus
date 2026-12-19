@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Linked the official Chrome Web Store listing from the website and README.
 - Separated customer and admin ticket chat modes, including sender identity and ticket navigation.
 - Fixed guest chat initialization when optional admin controls are missing and refreshed the chat script cache.
 - Fixed staff message alignment using server-assigned sender roles and repaired chat presence permissions.
