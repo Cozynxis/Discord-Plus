@@ -339,3 +339,32 @@ html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="member_"],[class^="messag
 .dp-wallpaper-members{background:#24252cdd;display:flex;flex-direction:column;gap:12px;padding:10px 6px;font-size:10px;overflow:hidden}
 .dp-wallpaper-members span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dp-wallpaper-chat strong{background:#292b31e8;margin:-10px -10px 0;padding:10px}
+
+/* Wallpaper panel tint: one image, no opaque nested panel stacking. */
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="guilds_"],[class*=" guilds_"],[class^="sidebar_"],[class*=" sidebar_"],[class^="membersWrap_"],[class*=" membersWrap_"],[class^="nowPlayingColumn_"]):not(:is([role="dialog"],[role="menu"],[class*="popout"]) *) {
+ background:rgba(25,26,32,.65)!important;
+ --background-primary:transparent!important;
+ --background-secondary:transparent!important;
+ --background-secondary-alt:transparent!important;
+ --background-tertiary:transparent!important;
+ --background-base-low:transparent!important;
+ --background-base-lower:transparent!important;
+ --background-base-lowest:transparent!important;
+ --bg-base-primary:transparent!important;
+ --bg-base-secondary:transparent!important;
+ --bg-base-tertiary:transparent!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="sidebarList_"],[class*=" sidebarList_"],[class^="privateChannels_"],[class*=" privateChannels_"],[class^="container_"],[class*=" container_"],[class^="scroller_"],[class*=" scroller_"],[class^="members_"],[class*=" members_"],[class^="tree_"],[class^="itemsContainer_"],[class^="wrapper_"]):is([class^="sidebar_"] *,[class*=" sidebar_"] *,[class^="guilds_"] *,[class*=" guilds_"] *,[class^="membersWrap_"] *,[class*=" membersWrap_"] *):not(:is([role="dialog"],[role="menu"],[class*="popout"],[class*="userProfile"],[class*="avatar"],[class*="member_"]) *) {
+ background-color:transparent!important;
+ background-image:none!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="title_"],[class^="header_"],[class^="panels_"],[class^="scrollableContainer_"]):not(:is([role="dialog"],[role="menu"],[class*="popout"],[class*="userProfile"]) *) {
+ background-color:rgba(35,36,43,.78)!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="bar_"],[class^="visual-refresh"] [class^="base_"] > [class^="container_"]):not(:is([role="dialog"],[role="menu"],[class*="popout"]) *) {
+ background-color:rgba(25,26,32,.65)!important;
+}
+.dp-wallpaper-guilds,.dp-wallpaper-channels,.dp-wallpaper-members{background:rgba(25,26,32,.65)}
+.dp-wallpaper-chat strong,.dp-wallpaper-compose{background:rgba(35,36,43,.78)}
+.dp-wallpaper-status.dp-wallpaper-active{color:var(--text-positive,#57c785)!important;font-weight:600;display:flex;align-items:center;gap:7px}
+.dp-wallpaper-status.dp-wallpaper-active::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}

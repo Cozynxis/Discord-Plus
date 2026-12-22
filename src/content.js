@@ -310,12 +310,14 @@
     upload.type = remove.type = "button";
     const status = el("p", "dp-description", wallpaper ? "Custom background active." : "No custom background selected.");
     status.setAttribute("role", "status");
+    status.classList.add("dp-wallpaper-status");
+    status.classList.toggle("dp-wallpaper-active", Boolean(wallpaper));
     remove.disabled = !wallpaper;
     row.append(upload, remove, input);
     section.append(row, status);
     upload.onclick = () => input.click();
     remove.onclick = async () => {
-      try { await saveWallpaper(""); remove.disabled = true; status.textContent = "Background removed."; }
+      try { await saveWallpaper(""); remove.disabled = true; status.textContent = "Background removed."; status.classList.remove("dp-wallpaper-active"); }
       catch { status.textContent = "Could not remove background."; }
     };
     input.onchange = async () => {
@@ -373,7 +375,7 @@
         dialog.onclick = event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss(); } };
         apply.onclick = async () => {
           apply.disabled = true;
-          try { await saveWallpaper(value); remove.disabled = false; status.textContent = "Custom background active."; dismiss(); }
+          try { await saveWallpaper(value); remove.disabled = false; status.textContent = "Custom background active."; status.classList.add("dp-wallpaper-active"); dismiss(); }
           catch { status.textContent = "Could not save background."; apply.disabled = false; dialog.close(); }
         };
         dialog.showModal();
