@@ -368,3 +368,26 @@ html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="bar_"],[class^="visual-re
 .dp-wallpaper-chat strong,.dp-wallpaper-compose{background:rgba(35,36,43,.78)}
 .dp-wallpaper-status.dp-wallpaper-active{color:var(--text-positive,#57c785)!important;font-weight:600;display:flex;align-items:center;gap:7px}
 .dp-wallpaper-status.dp-wallpaper-active::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+
+/* Finish wallpaper member pane and remove unintended message-header tint. */
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="membersWrap_"],[class*=" membersWrap_"]) {
+ background:rgba(25,26,32,.65)!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="members_"],[class*=" members_"],[class^="membersGroup_"],[class*=" membersGroup_"],[class^="member_"],[class*=" member_"],[class^="memberInner_"],[class*=" memberInner_"]):not(:is([role="dialog"],[role="menu"],[class*="popout"],[class*="userProfile"]) *) {
+ background:transparent!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="container_"],[class*=" container_"]):has(> :is([class^="membersWrap_"],[class*=" membersWrap_"])):not([role="dialog"] *) {
+ background:transparent!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="member_"],[class*=" member_"]):hover:not([role="dialog"] *) {
+ background-color:#ffffff12!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="message_"],[class*=" message_"]) :is([class^="header_"],[class*=" header_"],[class^="timestamp_"],[class*=" timestamp_"]) {
+ background:transparent!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="form_"],[class*=" form_"],[class^="channelBottomBarArea_"],[class*=" channelBottomBarArea_"],[class^="typing_"],[class*=" typing_"]):is([class^="chatContent_"] *,[class*=" chatContent_"] *) {
+ background:transparent!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="reaction_"],[class*=" reaction_"]):not([role="dialog"] *) {
+ background-color:rgba(35,36,43,.65)!important;
+}
