@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Polished the update notification and unified its wording for installation testing and updates.
 - Show the one-time Discord notification on first installation as well as genuine version updates.
 - Highlighted community suggestions, added NEW feature label and one-time update notification with changelog navigation.
 - Refined wallpaper member list, message headers, reactions and composer transparency.
