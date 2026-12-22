@@ -1,3 +1,5 @@
+const uninstallUrl = "https://cozynxis.github.io/Discord-Plus/uninstall/";
+chrome.runtime.setUninstallURL(uninstallUrl).catch(console.warn);
 chrome.runtime.onInstalled.addListener(async ({reason,previousVersion}) => {
   if (reason === "install") {
     await chrome.storage.local.set({dpPendingUpdate:chrome.runtime.getManifest().version,dpPendingNoticeKind:"install"});
