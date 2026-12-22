@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Unified wallpaper across Discord workspace with translucent sidebar layers matching the preview.
 - Restore saved custom backgrounds after navigation, reload and Discord root style changes.
 - Improved wallpaper CSS precedence, animated preview transitions and immediate settings sidebar injection (unreleased).
 - Added local custom chat backgrounds with confirmation preview and a community website link in Overview (unreleased).

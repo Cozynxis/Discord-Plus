@@ -273,15 +273,8 @@ html.dp-gradient-theme :is(body,#app-mount,[class*="theme-dark"],[class*="theme-
 @media(prefers-reduced-motion:reduce){.dp-overview,.dp-overview-logo,.dp-release-content{animation:none}}
 
 /* Independent custom wallpaper and native-style preview */
-html.dp-wallpaper #app-mount [class^="chat_"]:has([class^="chatContent_"]) {
- background:linear-gradient(#10101888,#10101888),var(--dp-wallpaper) fixed center / cover no-repeat!important;
-}
-html.dp-wallpaper #app-mount [class^="chat_"] [class^="chatContent_"],
-html.dp-wallpaper #app-mount [class^="chatContent_"] [class^="messagesWrapper_"],
-html.dp-wallpaper #app-mount [class^="messagesWrapper_"] > [class^="scroller_"],
-html.dp-wallpaper #app-mount [class^="messagesWrapper_"] [class^="scrollerContent_"] {
- background:transparent!important;
-}
+
+
 .dp-wallpaper-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dp-wallpaper-actions+.dp-description{margin-top:8px}
 .dp-wallpaper-dialog{box-sizing:border-box;width:min(580px,calc(100vw - 32px));max-height:90vh;overflow:auto;padding:20px;border:1px solid var(--border-subtle,#42434a);border-radius:12px;background:var(--background-surface-high,#292b31);color:var(--text-normal,#dbdee1);font:inherit;box-shadow:0 16px 60px #0008;margin:auto}
@@ -302,15 +295,9 @@ html.dp-wallpaper #app-mount [class^="messagesWrapper_"] [class^="scrollerConten
 .dp-wallpaper-apply{background:var(--brand-500,#5865f2)!important;color:white!important}
 
 /* Wallpaper wins over the existing gradient layer, without changing palette state. */
-html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="chat_"],[class*=" chat_"]):has(:is([class^="chatContent_"],[class*=" chatContent_"])) {
- background:linear-gradient(#10101888,#10101888),var(--dp-wallpaper) center / cover no-repeat!important;
-}
-html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="chatContent_"],[class*=" chatContent_"],[class^="messagesWrapper_"],[class*=" messagesWrapper_"],[class^="scrollerContent_"],[class*=" scrollerContent_"]):not([role="dialog"] *) {
- background:transparent!important;
-}
-html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="messagesWrapper_"],[class*=" messagesWrapper_"]) :is([class^="scroller_"],[class*=" scroller_"],[class^="content_"],[class*=" content_"]) {
- background:transparent!important;
-}
+
+
+
 .dp-wallpaper-dialog{opacity:0;transform:translateY(12px) scale(.97);transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
 .dp-wallpaper-dialog.dp-wallpaper-visible{opacity:1;transform:translateY(0) scale(1)}
 .dp-wallpaper-dialog.dp-wallpaper-leaving{opacity:0;transform:translateY(8px) scale(.98)}
@@ -324,9 +311,31 @@ html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="messagesWrapper_"],[class
 @media(prefers-reduced-motion:reduce){.dp-wallpaper-dialog,.dp-wallpaper-dialog::backdrop,.dp-wallpaper-actions button{transition:none}.dp-wallpaper-preview{animation:none}}
 
 /* Persistent wallpaper across Discord workspace routes, including friends and DMs. */
-html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="chat_"],[class*=" chat_"],[class^="friends_"],[class*=" friends_"],[class^="peopleColumn_"],[class*=" peopleColumn_"]):not([role="dialog"] *) {
- background:linear-gradient(#10101888,#10101888),var(--dp-wallpaper) center / cover no-repeat!important;
+
+
+
+/* One continuous wallpaper behind the workspace, matching the preview layers. */
+html.dp-wallpaper #app-mount {
+ background:linear-gradient(#10101888,#10101888),var(--dp-wallpaper) fixed center / cover no-repeat!important;
 }
-html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="chatContent_"],[class*=" chatContent_"],[class^="peopleList_"],[class*=" peopleList_"],[class^="nowPlayingColumn_"],[class*=" nowPlayingColumn_"]):not([role="dialog"] *) {
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="app_"],[class*=" app_"],[class^="appMount_"],[class^="bg_"],[class^="base_"],[class*=" base_"],[class^="content_"],[class*=" content_"],[class^="chat_"],[class*=" chat_"],[class^="chatContent_"],[class*=" chatContent_"],[class^="messagesWrapper_"],[class*=" messagesWrapper_"],[class^="scrollerContent_"],[class^="friends_"],[class^="peopleColumn_"],[class^="peopleList_"]):not(:is([role="dialog"],[role="menu"],[class*="popout"],[class*="userProfile"],[class*="embed"],[class*="message_"]) *) {
  background:transparent!important;
 }
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="guilds_"],[class*=" guilds_"]):not([role="dialog"] *) {
+ background:#17181de8!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="sidebar_"],[class*=" sidebar_"],[class^="membersWrap_"],[class*=" membersWrap_"],[class^="nowPlayingColumn_"]):not([role="dialog"] *) {
+ background:#24252cdd!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="sidebarList_"],[class^="privateChannels_"],[class^="members_"],[class^="scroller_"],[class*=" scroller_"]):is([class^="sidebar_"] *,[class^="guilds_"] *,[class^="membersWrap_"] *,[class^="messagesWrapper_"] *):not(:is([role="dialog"],[role="menu"],[class*="popout"],[class*="userProfile"]) *) {
+ background:transparent!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="chat_"] > [class^="title_"],[class^="chat_"] > [class^="container_"],[class^="panels_"],[class^="scrollableContainer_"]):not([role="dialog"] *) {
+ background:#292b31e8!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="member_"],[class^="message_"]):hover:not([role="dialog"] *){background-color:#ffffff0b!important}
+.dp-wallpaper-preview{background:linear-gradient(#10101888,#10101888),var(--dp-preview-image) center/cover no-repeat}
+.dp-wallpaper-preview{grid-template-columns:42px minmax(75px,26%) minmax(0,1fr) minmax(60px,19%)}
+.dp-wallpaper-members{background:#24252cdd;display:flex;flex-direction:column;gap:12px;padding:10px 6px;font-size:10px;overflow:hidden}
+.dp-wallpaper-members span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dp-wallpaper-chat strong{background:#292b31e8;margin:-10px -10px 0;padding:10px}

@@ -352,7 +352,9 @@
         channels.append(el("strong", "", "Discord+"), el("span", "", "# general"), el("span", "", "# announcements"), el("span", "", "# media"));
         const chat = el("div", "dp-wallpaper-chat");
         chat.append(el("strong", "", "# general"), el("p", "", "Alex · Today"), el("span", "", "Your new background looks great!"), el("div", "dp-wallpaper-compose", "Message #general"));
-        preview.append(guilds, channels, chat);
+        const members = el("div", "dp-wallpaper-members");
+        members.append(el("strong", "", "ONLINE — 2"), el("span", "", "● Alex"), el("span", "", "● Jamie"));
+        preview.append(guilds, channels, chat, members);
         const footer = el("div", "dp-wallpaper-actions");
         const cancel = el("button", "dp-native-button", "Cancel");
         const apply = el("button", "dp-native-button dp-wallpaper-apply", "Apply background");
