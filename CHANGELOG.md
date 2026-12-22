@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Added local custom chat backgrounds with confirmation preview and a community website link in Overview (unreleased).
 - Configured the official Chrome Web Store extension ID in the manual publishing workflow.
 - Linked the official Chrome Web Store listing from the website and README.
 - Separated customer and admin ticket chat modes, including sender identity and ticket navigation.

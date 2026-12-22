@@ -271,3 +271,32 @@ html.dp-gradient-theme :is(body,#app-mount,[class*="theme-dark"],[class*="theme-
 @keyframes dpOverviewIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @keyframes dpOverviewLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.dp-overview,.dp-overview-logo,.dp-release-content{animation:none}}
+
+/* Independent custom wallpaper and native-style preview */
+html.dp-wallpaper #app-mount [class^="chat_"]:has([class^="chatContent_"]) {
+ background:linear-gradient(#10101888,#10101888),var(--dp-wallpaper) fixed center / cover no-repeat!important;
+}
+html.dp-wallpaper #app-mount [class^="chat_"] [class^="chatContent_"],
+html.dp-wallpaper #app-mount [class^="chatContent_"] [class^="messagesWrapper_"],
+html.dp-wallpaper #app-mount [class^="messagesWrapper_"] > [class^="scroller_"],
+html.dp-wallpaper #app-mount [class^="messagesWrapper_"] [class^="scrollerContent_"] {
+ background:transparent!important;
+}
+.dp-wallpaper-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dp-wallpaper-actions+.dp-description{margin-top:8px}
+.dp-wallpaper-dialog{box-sizing:border-box;width:min(580px,calc(100vw - 32px));max-height:90vh;overflow:auto;padding:20px;border:1px solid var(--border-subtle,#42434a);border-radius:12px;background:var(--background-surface-high,#292b31);color:var(--text-normal,#dbdee1);font:inherit;box-shadow:0 16px 60px #0008;margin:auto}
+.dp-wallpaper-dialog::backdrop{background:#0009}
+.dp-wallpaper-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dp-wallpaper-header h3{margin:0;font-size:20px;color:var(--header-primary,#fff)}
+.dp-wallpaper-close{border:0;background:transparent;color:inherit;font-size:24px;cursor:pointer}
+.dp-wallpaper-preview{display:grid;grid-template-columns:42px minmax(75px,26%) minmax(0,1fr);height:230px;overflow:hidden;border-radius:8px;background:linear-gradient(#10101888,#10101888),var(--dp-preview-image) center/cover;color:#f2f3f5;margin:16px 0}
+.dp-wallpaper-guilds,.dp-wallpaper-channels,.dp-wallpaper-chat{display:flex;flex-direction:column;gap:10px;padding:10px;min-width:0;font-size:12px}
+.dp-wallpaper-guilds{background:#17181de8;align-items:center;padding:8px 4px}
+.dp-wallpaper-guilds span{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#5865f2;font-weight:700}
+.dp-wallpaper-channels{background:#24252cdd;overflow:hidden}
+.dp-wallpaper-channels span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c4c6ce}
+.dp-wallpaper-chat strong{padding-bottom:8px;border-bottom:1px solid #ffffff25}
+.dp-wallpaper-chat p{margin:8px 0 0;font-weight:700}
+.dp-wallpaper-compose{margin-top:auto;background:#292b31e8;padding:10px;border-radius:7px;color:#b5bac1}
+.dp-wallpaper-dialog>.dp-wallpaper-actions{justify-content:flex-end}
+.dp-wallpaper-apply{background:var(--brand-500,#5865f2)!important;color:white!important}

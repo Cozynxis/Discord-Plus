@@ -126,6 +126,9 @@
     const author=el("a","dp-overview-author","Made by Cozynxis");author.href="https://github.com/Cozynxis";author.target="_blank";author.rel="noopener noreferrer";
     const link=el("a","dp-overview-link","View GitHub profile ↗");link.href=author.href;link.target="_blank";link.rel="noopener noreferrer";
     hero.append(logo,el("h1","","Discord+"),author,link,el("p","","Make Discord Web your own with personalized themes, colors and fonts. Your changes are saved automatically and applied locally."),el("span","dp-overview-version","v"+extensionVersion+" · Beta"),el("small","dp-overview-note","An independent community extension. Not affiliated with Discord."));
+    const ideas=el("p","","Have your own ideas? Submit them here! ");
+    const website=el("a","dp-overview-link","Discord+ Website ↗");
+    website.href="https://cozynxis.github.io/Discord-Plus/ideas/";website.target="_blank";website.rel="noopener noreferrer";ideas.append(website);hero.append(ideas);
     const news=el("section","dp-news"),heading=el("h2","","What's New"),nav=el("div","dp-release-nav"),list=el("div","dp-release-list"),prev=el("button","dp-release-arrow","‹"),next=el("button","dp-release-arrow","›"),frame=el("article","dp-release-frame");
     prev.type=next.type="button";prev.setAttribute("aria-label","Previous versions");next.setAttribute("aria-label","Next versions");list.setAttribute("role","group");list.setAttribute("aria-label","Release versions");
     const sync=()=>{prev.disabled=list.scrollLeft<=1;next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1;};
@@ -255,6 +258,100 @@
     picker?.closest(".dp-theme-editor")?.dispatchEvent(new Event("dp-dismiss"));
     if(list){list.hidden=true;list.closest(".dp-font-menu")?.querySelector(".dp-font-trigger")?.setAttribute("aria-expanded","false");}
   },true);
+
+  // Independent local wallpaper layer; does not modify the theme palette.
+  let wallpaper = "";
+  const validWallpaper = value => typeof value === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value) && value.length < 3000000;
+  function applyWallpaper(value) {
+    wallpaper = validWallpaper(value) ? value : "";
+    const root = document.documentElement;
+    root.classList.toggle("dp-wallpaper", Boolean(wallpaper));
+    if (wallpaper) root.style.setProperty("--dp-wallpaper", 'url("' + wallpaper + '")');
+    else root.style.removeProperty("--dp-wallpaper");
+  }
+  chrome.storage.local.get("dpWallpaper", data => applyWallpaper(data.dpWallpaper));
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.dpWallpaper) applyWallpaper(changes.dpWallpaper.newValue);
+  });
+  async function saveWallpaper(value) {
+    await chrome.storage.local.set({dpWallpaper: value});
+    applyWallpaper(value);
+  }
+  function wallpaperSettings(section) {
+    const row = el("div", "dp-wallpaper-actions");
+    const upload = el("button", "dp-native-button", "Upload background");
+    const remove = el("button", "dp-native-button", "Remove background");
+    const input = el("input");
+    input.type = "file";
+    input.accept = "image/png,image/jpeg,image/webp";
+    input.hidden = true;
+    upload.type = remove.type = "button";
+    const status = el("p", "dp-description", wallpaper ? "Custom background active." : "No custom background selected.");
+    status.setAttribute("role", "status");
+    remove.disabled = !wallpaper;
+    row.append(upload, remove, input);
+    section.append(row, status);
+    upload.onclick = () => input.click();
+    remove.onclick = async () => {
+      try { await saveWallpaper(""); remove.disabled = true; status.textContent = "Background removed."; }
+      catch { status.textContent = "Could not remove background."; }
+    };
+    input.onchange = async () => {
+      const file = input.files[0];
+      input.value = "";
+      if (!file) return;
+      if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 20000000) {
+        status.textContent = "Choose a PNG, JPEG or WebP image under 20 MB."; return;
+      }
+      upload.disabled = true;
+      try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#202126";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        const value = canvas.toDataURL("image/jpeg", .82);
+        if (!validWallpaper(value)) throw Error("Image is too large after compression.");
+        const dialog = el("dialog", "dp-wallpaper-dialog");
+        const header = el("div", "dp-wallpaper-header");
+        const close = el("button", "dp-wallpaper-close", "×");
+        close.type = "button"; close.setAttribute("aria-label", "Close preview");
+        header.append(el("h3", "", "Preview background"), close);
+        const preview = el("div", "dp-wallpaper-preview");
+        preview.style.setProperty("--dp-preview-image", 'url("' + value + '")');
+        const guilds = el("div", "dp-wallpaper-guilds");
+        for (const label of ["D+", "G", "F"]) guilds.append(el("span", "", label));
+        const channels = el("div", "dp-wallpaper-channels");
+        channels.append(el("strong", "", "Discord+"), el("span", "", "# general"), el("span", "", "# announcements"), el("span", "", "# media"));
+        const chat = el("div", "dp-wallpaper-chat");
+        chat.append(el("strong", "", "# general"), el("p", "", "Alex · Today"), el("span", "", "Your new background looks great!"), el("div", "dp-wallpaper-compose", "Message #general"));
+        preview.append(guilds, channels, chat);
+        const footer = el("div", "dp-wallpaper-actions");
+        const cancel = el("button", "dp-native-button", "Cancel");
+        const apply = el("button", "dp-native-button dp-wallpaper-apply", "Apply background");
+        cancel.type = apply.type = "button";
+        footer.append(cancel, apply);
+        dialog.append(header, el("p", "dp-description", "Preview only. Your current background will not change until you apply."), preview, footer);
+        document.body.append(dialog);
+        dialog.addEventListener("close", () => dialog.remove(), {once:true});
+        close.onclick = cancel.onclick = () => dialog.close();
+        dialog.onclick = event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } };
+        apply.onclick = async () => {
+          apply.disabled = true;
+          try { await saveWallpaper(value); remove.disabled = false; status.textContent = "Custom background active."; dialog.close(); }
+          catch { status.textContent = "Could not save background."; apply.disabled = false; dialog.close(); }
+        };
+        dialog.showModal();
+      } catch (error) { status.textContent = error.message || "Could not open image."; }
+      finally { upload.disabled = false; }
+    };
+  }
+
   function personalization(){
     const wrap=el("div","dp-personal");
     const group=(title,desc)=>{const s=el("section","dp-section");s.append(el("h3","",title),el("p","dp-description",desc));wrap.append(s);return s;};
@@ -266,6 +363,7 @@
       if(name==="Custom"){preview.style.background="linear-gradient(120deg,#ef5350 0%,#36c98b 50%,#4387ff 100%)";["#0004","#0002","transparent"].forEach((v,i)=>preview.style.setProperty("--p"+i,v));}preview.append(el("i"),el("i"),el("i"));b.append(preview,el("span","",name));b.onclick=()=>{savePersonal("theme",name);cards.querySelectorAll("button").forEach(n=>n.setAttribute("aria-pressed",String(n===b)));;editor.hidden=name!=="Custom";};cards.append(b);
     }t.append(cards);
     const editor=themeEditor(cards);editor.hidden=state.theme!=="Custom";t.append(editor);
+    wallpaperSettings(group("Custom Background","Upload a local image and preview it before applying."));
     const a=group("Accent Color","Personalize buttons and highlights with your own color.");
     const picker=el("div","dp-picker");const sv=el("div","dp-sv");const dot=el("span","dp-picker-dot");sv.append(dot);const hue=el("div","dp-hue");const hd=el("span","dp-hue-dot");hue.append(hd);
     const row=el("div","dp-picker-row");const hex=el("input","dp-hex");hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label","HEX color");const sw=el("span","dp-swatch");const reset=el("button","dp-native-button","Reset to Original");reset.type="button";row.append(sw,hex,reset);
@@ -285,7 +383,7 @@
     trigger.onclick=()=>{list.hidden=!list.hidden;trigger.setAttribute("aria-expanded",String(!list.hidden));};
     for(const [name,family] of Object.entries(fonts)){const b=el("button","dp-font-option",name);b.type="button";b.style.fontFamily=family;b.onclick=()=>{savePersonal("font",name);trigger.textContent=name+"  ▾";sample.style.fontFamily=family;list.hidden=true;trigger.setAttribute("aria-expanded","false");};list.append(b);}
     menu.append(trigger,list);font.append(menu,sample);
-    const resetAll=el("button","dp-native-button","Reset all personalization");resetAll.type="button";resetAll.onclick=()=>{Object.assign(state,defaults);custom=structuredClone(customDefault);savePersonal("theme","Default");renderPanel();};wrap.append(resetAll);return wrap;
+    const resetAll=el("button","dp-native-button","Reset all personalization");resetAll.type="button";resetAll.onclick=async()=>{try{await saveWallpaper("");}catch{return;}Object.assign(state,defaults);custom=structuredClone(customDefault);savePersonal("theme","Default");renderPanel();};wrap.append(resetAll);return wrap;
   }
 
   function createBrandLogo() {
