@@ -116,6 +116,7 @@
     }
   }
   const releases = [
+    {version:extensionVersion,name:"Custom Backgrounds",stage:"BETA",description:"Make Discord your own with local image backgrounds.",groups:[{title:"New",items:["Custom backgrounds with a preview before applying.","Community website link in Overview.","Update notifications with quick access to release notes."]},{title:"Improvements",items:["Persistent backgrounds and translucent workspace panels.","Faster settings integration and smoother preview animations."]}]},
     {version:"0.1.31",name:"Personalization Beta",stage:"BETA",description:"The first public test of Discord+. Make Discord Web feel like your own.",groups:[
       {title:"Personalization",items:["Choose from built-in themes or create your own Solid and Gradient themes.","Fine-tune theme brightness and gradient direction.","Customize accent colors and fonts with integrated Discord-style controls."]},
       {title:"Discord+ experience",items:["Integrated settings with automatic saving.","A welcome screen and a dedicated overview with release notes."]}
@@ -127,10 +128,12 @@
     const author=el("a","dp-overview-author","Made by Cozynxis");author.href="https://github.com/Cozynxis";author.target="_blank";author.rel="noopener noreferrer";
     const link=el("a","dp-overview-link","View GitHub profile ↗");link.href=author.href;link.target="_blank";link.rel="noopener noreferrer";
     hero.append(logo,el("h1","","Discord+"),author,link,el("p","","Make Discord Web your own with personalized themes, colors and fonts. Your changes are saved automatically and applied locally."),el("span","dp-overview-version","v"+extensionVersion+" · Beta"),el("small","dp-overview-note","An independent community extension. Not affiliated with Discord."));
-    const ideas=el("p","","Have your own ideas? Submit them here! ");
+    const ideas=el("div","dp-community-callout");
+    ideas.append(el("strong","","Got your own ideas?"),el("span","","Help shape Discord+ by sharing your suggestions."));
     const website=el("a","dp-overview-link","Discord+ Website ↗");
     website.href="https://cozynxis.github.io/Discord-Plus/ideas/";website.target="_blank";website.rel="noopener noreferrer";ideas.append(website);hero.append(ideas);
     const news=el("section","dp-news"),heading=el("h2","","What's New"),nav=el("div","dp-release-nav"),list=el("div","dp-release-list"),prev=el("button","dp-release-arrow","‹"),next=el("button","dp-release-arrow","›"),frame=el("article","dp-release-frame");
+    news.id="dp-latest-changelog";
     prev.type=next.type="button";prev.setAttribute("aria-label","Previous versions");next.setAttribute("aria-label","Next versions");list.setAttribute("role","group");list.setAttribute("aria-label","Release versions");
     const sync=()=>{prev.disabled=list.scrollLeft<=1;next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1;};
     prev.onclick=()=>list.scrollBy({left:-220,behavior:"smooth"});next.onclick=()=>list.scrollBy({left:220,behavior:"smooth"});list.addEventListener("scroll",sync,{passive:true});
@@ -396,7 +399,9 @@
       if(name==="Custom"){preview.style.background="linear-gradient(120deg,#ef5350 0%,#36c98b 50%,#4387ff 100%)";["#0004","#0002","transparent"].forEach((v,i)=>preview.style.setProperty("--p"+i,v));}preview.append(el("i"),el("i"),el("i"));b.append(preview,el("span","",name));b.onclick=()=>{savePersonal("theme",name);cards.querySelectorAll("button").forEach(n=>n.setAttribute("aria-pressed",String(n===b)));;editor.hidden=name!=="Custom";};cards.append(b);
     }t.append(cards);
     const editor=themeEditor(cards);editor.hidden=state.theme!=="Custom";t.append(editor);
-    wallpaperSettings(group("Custom Background","Upload a local image and preview it before applying."));
+    const backgroundGroup=group("Custom Background","Upload a local image and preview it before applying.");
+    backgroundGroup.querySelector("h3").append(el("span","dp-new-tag","NEW"));
+    wallpaperSettings(backgroundGroup);
     const a=group("Accent Color","Personalize buttons and highlights with your own color.");
     const picker=el("div","dp-picker");const sv=el("div","dp-sv");const dot=el("span","dp-picker-dot");sv.append(dot);const hue=el("div","dp-hue");const hd=el("span","dp-hue-dot");hue.append(hd);
     const row=el("div","dp-picker-row");const hex=el("input","dp-hex");hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label","HEX color");const sw=el("span","dp-swatch");const reset=el("button","dp-native-button","Reset to Original");reset.type="button";row.append(sw,hex,reset);
@@ -427,13 +432,13 @@
     return img;
   }
   async function openRequestedSettings(){
-    const hash="#discordplus-settings";
-    if(location.hash!==hash)return;
+    const hash=location.hash;
+    if(!["#discordplus-settings","#discordplus-changes"].includes(hash))return;
     for(let i=0;i<240;i++){
       if(location.hash!==hash)return;
       if(findAccount()&&getContentParent()){
-        maybeInject();section="Overview";openPanel();
-        if(activeTab){history.replaceState(history.state,"",location.pathname+location.search);return;}
+        maybeInject();section="Overview";if(activeTab)renderPanel();else openPanel();
+        if(activeTab){history.replaceState(history.state,"",location.pathname+location.search);if(hash==="#discordplus-changes")scrollToChanges();return;}
       }
       if(i%12===0&&!findAccount()){
         const gear=[...document.querySelectorAll('button,[role="button"]')].find(n=>/^(user settings|gebruikersinstellingen|user settings openen)$/i.test((n.getAttribute("aria-label")||n.getAttribute("title")||"").trim())&&n.getClientRects().length);
@@ -442,7 +447,44 @@
       await new Promise(resolve=>setTimeout(resolve,250));
     }
   }
+  function scrollToChanges() {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.getElementById("dp-latest-changelog")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    }));
+  }
+  async function showUpdateNotice() {
+    if (document.getElementById("dp-update-notice")) return;
+    const result = await chrome.runtime.sendMessage({type:"dp-claim-update"}).catch(() => null);
+    if (!result?.version) return;
+    const notice = el("aside","dp-update-notice");
+    notice.id = "dp-update-notice";
+    notice.setAttribute("role","status");
+    const logo = createBrandLogo();
+    const content = el("div","dp-update-content");
+    content.append(el("strong","","Discord+ has been updated!"),el("p","","Version "+result.version+" is ready. Discover what’s new."));
+    const actions = el("div","dp-update-actions");
+    const see = el("button","dp-native-button dp-wallpaper-apply","See changes");
+    const close = el("button","dp-native-button","Close");
+    see.type = close.type = "button";
+    actions.append(see,close);content.append(actions);notice.append(logo,content);
+    document.body.append(notice);
+    const dismiss = () => {
+      notice.classList.add("dp-update-leaving");
+      setTimeout(() => notice.remove(),180);
+    };
+    close.onclick = dismiss;
+    see.onclick = () => {
+      dismiss();
+      if (findAccount() && getContentParent()) {
+        section="Overview";if(activeTab)renderPanel();else openPanel();scrollToChanges();
+      } else {
+        history.replaceState(history.state,"",location.pathname+location.search+"#discordplus-changes");
+        openRequestedSettings().catch(console.warn);
+      }
+    };
+  }
   openRequestedSettings().catch(console.warn);
+  showUpdateNotice().catch(console.warn);
 
   function restoreAppearance(){if(!chrome.runtime?.id)return;applyPersonalization();restoreWallpaper();patchSettings();}
   window.addEventListener("popstate",restoreWallpaper);

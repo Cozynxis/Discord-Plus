@@ -391,3 +391,21 @@ html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="form_"],[class*=" form_"]
 html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="reaction_"],[class*=" reaction_"]):not([role="dialog"] *) {
  background-color:rgba(35,36,43,.65)!important;
 }
+
+.dp-overview-hero .dp-community-callout{position:relative;display:grid;gap:6px;width:min(100%,440px);box-sizing:border-box;padding:16px;margin:12px 0 2px;border:1px solid #8270ef66;border-radius:12px;background:linear-gradient(125deg,#8270ef16,#5865f208);box-shadow:0 0 24px #8270ef18;transition:box-shadow .25s,border-color .25s}
+.dp-community-callout:hover{box-shadow:0 0 30px #8270ef35;border-color:#8270efaa}
+.dp-community-callout strong{font-size:16px;color:var(--header-primary,#fff)}
+.dp-community-callout span{font-size:13px;color:var(--text-muted,#949ba4)}
+.dp-community-callout a{font-weight:600;margin-top:3px}
+.dp-new-tag{display:inline-flex;vertical-align:middle;margin-left:9px;padding:3px 6px;border-radius:4px;background:var(--brand-500,#5865f2);color:white;font-size:10px;font-weight:800;letter-spacing:.04em}
+.dp-update-notice{position:fixed;z-index:2147483647;right:24px;bottom:24px;display:flex;align-items:flex-start;gap:12px;width:min(390px,calc(100vw - 48px));box-sizing:border-box;padding:18px;border:1px solid #8270ef66;border-radius:12px;background:var(--background-surface-high,#292b31);color:var(--text-normal,#dbdee1);box-shadow:0 12px 40px #0007,0 0 24px #8270ef20;animation:dpUpdateIn .3s cubic-bezier(.2,.8,.2,1) both}
+.dp-update-notice .dp-brand-logo{width:44px;height:44px;object-fit:contain;flex:none}
+.dp-update-content{min-width:0;flex:1}
+.dp-update-content strong{font-size:16px;color:var(--header-primary,#fff)}
+.dp-update-content p{font-size:13px;line-height:1.5;margin:6px 0 12px;color:var(--text-muted,#949ba4)}
+.dp-update-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dp-update-notice.dp-update-leaving{animation:dpUpdateOut .18s ease both;pointer-events:none}
+@keyframes dpUpdateIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes dpUpdateOut{to{opacity:0;transform:translateY(10px) scale(.98)}}
+#dp-latest-changelog{scroll-margin-top:16px}
+@media(prefers-reduced-motion:reduce){.dp-update-notice,.dp-update-notice.dp-update-leaving{animation:none}.dp-community-callout{transition:none}}

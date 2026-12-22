@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Highlighted community suggestions, added NEW feature label and one-time update notification with changelog navigation.
 - Refined wallpaper member list, message headers, reactions and composer transparency.
 - Matched wallpaper panel transparency to preview and added green active background indicator.
 - Unified wallpaper across Discord workspace with translucent sidebar layers matching the preview.
