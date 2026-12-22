@@ -300,3 +300,25 @@ html.dp-wallpaper #app-mount [class^="messagesWrapper_"] [class^="scrollerConten
 .dp-wallpaper-compose{margin-top:auto;background:#292b31e8;padding:10px;border-radius:7px;color:#b5bac1}
 .dp-wallpaper-dialog>.dp-wallpaper-actions{justify-content:flex-end}
 .dp-wallpaper-apply{background:var(--brand-500,#5865f2)!important;color:white!important}
+
+/* Wallpaper wins over the existing gradient layer, without changing palette state. */
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="chat_"],[class*=" chat_"]):has(:is([class^="chatContent_"],[class*=" chatContent_"])) {
+ background:linear-gradient(#10101888,#10101888),var(--dp-wallpaper) center / cover no-repeat!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="chatContent_"],[class*=" chatContent_"],[class^="messagesWrapper_"],[class*=" messagesWrapper_"],[class^="scrollerContent_"],[class*=" scrollerContent_"]):not([role="dialog"] *) {
+ background:transparent!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="messagesWrapper_"],[class*=" messagesWrapper_"]) :is([class^="scroller_"],[class*=" scroller_"],[class^="content_"],[class*=" content_"]) {
+ background:transparent!important;
+}
+.dp-wallpaper-dialog{opacity:0;transform:translateY(12px) scale(.97);transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
+.dp-wallpaper-dialog.dp-wallpaper-visible{opacity:1;transform:translateY(0) scale(1)}
+.dp-wallpaper-dialog.dp-wallpaper-leaving{opacity:0;transform:translateY(8px) scale(.98)}
+.dp-wallpaper-dialog::backdrop{background:#0000;transition:background .16s ease}
+.dp-wallpaper-dialog.dp-wallpaper-visible::backdrop{background:#0009}
+.dp-wallpaper-dialog.dp-wallpaper-leaving::backdrop{background:#0000}
+.dp-wallpaper-preview{animation:dpWallpaperPreview .25s ease both}
+.dp-wallpaper-actions button{transition:background .15s ease,opacity .15s ease,transform .15s ease}
+.dp-wallpaper-actions button:active:not(:disabled){transform:scale(.97)}
+@keyframes dpWallpaperPreview{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.dp-wallpaper-dialog,.dp-wallpaper-dialog::backdrop,.dp-wallpaper-actions button{transition:none}.dp-wallpaper-preview{animation:none}}

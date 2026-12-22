@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Improved wallpaper CSS precedence, animated preview transitions and immediate settings sidebar injection (unreleased).
 - Added local custom chat backgrounds with confirmation preview and a community website link in Overview (unreleased).
 - Configured the official Chrome Web Store extension ID in the manual publishing workflow.
 - Linked the official Chrome Web Store listing from the website and README.

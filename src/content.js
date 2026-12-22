@@ -41,7 +41,8 @@
     if (!sidebar) return;
     if (sidebarNode !== sidebar) {
       sidebarNode = sidebar;
-      document.getElementById("dp-sidebar-entry")?.remove();
+      const existing = document.getElementById("dp-sidebar-entry");
+      if (existing && existing.parentElement !== sidebar) sidebar.insertBefore(existing, findAccount().anchor);
     }
     if (document.getElementById("dp-sidebar-entry")) {
       if (activeTab && !document.getElementById("dp-settings-panel")) renderPanel();
@@ -171,8 +172,14 @@
     if (event.target instanceof Element && !event.target.closest("#dp-sidebar-entry") && (findAccount()?.item.closest("nav") || findSidebar())?.contains(event.target)) closePanel();
   }, true);
   const observer = new MutationObserver(() => {
-    clearTimeout(debounce);
-    debounce = setTimeout(patchSettings, 140);
+    const account = findAccount();
+    const entry = document.getElementById("dp-sidebar-entry");
+    if (account && (!entry || entry.parentElement !== account.sidebar)) {
+      patchSettings();
+      return;
+    }
+    if (!account && activeTab) closePanel();
+    if (activeTab && !getContentParent()?.contains(document.getElementById("dp-settings-panel"))) patchSettings();
   });
   chrome.storage.sync.get(defaults, stored => {
     for (const [key, value] of Object.entries(defaults)) if (typeof value === typeof stored[key]) state[key] = stored[key];
@@ -339,14 +346,21 @@
         dialog.append(header, el("p", "dp-description", "Preview only. Your current background will not change until you apply."), preview, footer);
         document.body.append(dialog);
         dialog.addEventListener("close", () => dialog.remove(), {once:true});
-        close.onclick = cancel.onclick = () => dialog.close();
-        dialog.onclick = event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } };
+        const dismiss = () => {
+          if (dialog.classList.contains("dp-wallpaper-leaving")) return;
+          dialog.classList.add("dp-wallpaper-leaving");
+          setTimeout(() => { if (dialog.open) dialog.close(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160);
+        };
+        close.onclick = cancel.onclick = dismiss;
+        dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
+        dialog.onclick = event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss(); } };
         apply.onclick = async () => {
           apply.disabled = true;
-          try { await saveWallpaper(value); remove.disabled = false; status.textContent = "Custom background active."; dialog.close(); }
+          try { await saveWallpaper(value); remove.disabled = false; status.textContent = "Custom background active."; dismiss(); }
           catch { status.textContent = "Could not save background."; apply.disabled = false; dialog.close(); }
         };
         dialog.showModal();
+        requestAnimationFrame(() => dialog.classList.add("dp-wallpaper-visible"));
       } catch (error) { status.textContent = error.message || "Could not open image."; }
       finally { upload.disabled = false; }
     };
