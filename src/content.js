@@ -461,7 +461,8 @@
     notice.setAttribute("role","status");
     const logo = createBrandLogo();
     const content = el("div","dp-update-content");
-    content.append(el("strong","","Discord+ has been updated!"),el("p","","Version "+result.version+" is ready. Discover what’s new."));
+    const installed = result.kind === "install";
+    content.append(el("strong","",installed ? "Discord+ has been installed!" : "Discord+ has been updated!"),el("p","",installed ? "Welcome to Discord+! Explore the latest features." : "Version "+result.version+" is ready. Discover what’s new."));
     const actions = el("div","dp-update-actions");
     const see = el("button","dp-native-button dp-wallpaper-apply","See changes");
     const close = el("button","dp-native-button","Close");
