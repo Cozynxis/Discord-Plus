@@ -322,3 +322,11 @@ html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="messagesWrapper_"],[class
 .dp-wallpaper-actions button:active:not(:disabled){transform:scale(.97)}
 @keyframes dpWallpaperPreview{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dp-wallpaper-dialog,.dp-wallpaper-dialog::backdrop,.dp-wallpaper-actions button{transition:none}.dp-wallpaper-preview{animation:none}}
+
+/* Persistent wallpaper across Discord workspace routes, including friends and DMs. */
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="chat_"],[class*=" chat_"],[class^="friends_"],[class*=" friends_"],[class^="peopleColumn_"],[class*=" peopleColumn_"]):not([role="dialog"] *) {
+ background:linear-gradient(#10101888,#10101888),var(--dp-wallpaper) center / cover no-repeat!important;
+}
+html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="chatContent_"],[class*=" chatContent_"],[class^="peopleList_"],[class*=" peopleList_"],[class^="nowPlayingColumn_"],[class*=" nowPlayingColumn_"]):not([role="dialog"] *) {
+ background:transparent!important;
+}

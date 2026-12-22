@@ -268,18 +268,33 @@
 
   // Independent local wallpaper layer; does not modify the theme palette.
   let wallpaper = "";
+  let wallpaperReady = false;
   const validWallpaper = value => typeof value === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value) && value.length < 3000000;
+  function restoreWallpaper() {
+    if (!wallpaperReady || !chrome.runtime?.id) return;
+    const root = document.documentElement;
+    const enabled = Boolean(wallpaper);
+    if (root.classList.contains("dp-wallpaper") !== enabled) root.classList.toggle("dp-wallpaper", enabled);
+    const value = enabled ? 'url("' + wallpaper + '")' : "";
+    if (root.style.getPropertyValue("--dp-wallpaper") !== value) {
+      if (enabled) root.style.setProperty("--dp-wallpaper", value);
+      else root.style.removeProperty("--dp-wallpaper");
+    }
+  }
   function applyWallpaper(value) {
     wallpaper = validWallpaper(value) ? value : "";
-    const root = document.documentElement;
-    root.classList.toggle("dp-wallpaper", Boolean(wallpaper));
-    if (wallpaper) root.style.setProperty("--dp-wallpaper", 'url("' + wallpaper + '")');
-    else root.style.removeProperty("--dp-wallpaper");
+    wallpaperReady = true;
+    restoreWallpaper();
   }
-  chrome.storage.local.get("dpWallpaper", data => applyWallpaper(data.dpWallpaper));
+  chrome.storage.local.get("dpWallpaper", data => {
+    if (chrome.runtime.lastError) { console.warn("[Discord+] Background storage:", chrome.runtime.lastError.message); return; }
+    if (!wallpaperReady) applyWallpaper(data.dpWallpaper);
+  });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes.dpWallpaper) applyWallpaper(changes.dpWallpaper.newValue);
   });
+  const wallpaperGuard = new MutationObserver(restoreWallpaper);
+  wallpaperGuard.observe(document.documentElement, {attributes:true,attributeFilter:["class","style"]});
   async function saveWallpaper(value) {
     await chrome.storage.local.set({dpWallpaper: value});
     applyWallpaper(value);
@@ -425,7 +440,9 @@
   }
   openRequestedSettings().catch(console.warn);
 
-  function restoreAppearance(){if(!chrome.runtime?.id)return;applyPersonalization();patchSettings();}
+  function restoreAppearance(){if(!chrome.runtime?.id)return;applyPersonalization();restoreWallpaper();patchSettings();}
+  window.addEventListener("popstate",restoreWallpaper);
+  window.addEventListener("hashchange",restoreWallpaper);
   document.addEventListener("visibilitychange",restoreAppearance);
   window.addEventListener("focus",restoreAppearance);
   window.addEventListener("pageshow",()=>{if(!chrome.runtime?.id)return;observer.observe(document.documentElement,{childList:true,subtree:true});restoreAppearance();});
