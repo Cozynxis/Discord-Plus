@@ -4,7 +4,6 @@ on:
     branches: [main]
     paths:
       - 'website/**'
-      - 'CHANGELOG.md'
       - 'assets/icons/icon-128.png'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
