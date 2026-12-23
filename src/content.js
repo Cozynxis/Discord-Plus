@@ -132,7 +132,34 @@
     }
   }
   const releases = [
-    {version:extensionVersion,name:"Custom Backgrounds",stage:"BETA",description:"Make Discord your own with local image backgrounds.",groups:[{title:"New",items:["Custom backgrounds with a preview before applying.","Community website link in Overview.","Update notifications with quick access to release notes."]},{title:"Improvements",items:["Persistent backgrounds and translucent workspace panels.","Faster settings integration and smoother preview animations."]}]},
+    {
+      version:extensionVersion,
+      name:"Personalization Expanded",
+      stage:"BETA",
+      description:"More ways to make Discord yours, with new customization tools and a smoother settings experience.",
+      groups:[
+        {title:"New features",items:[
+          "Custom Backgrounds — upload your own image, preview it and apply it across the Discord workspace.",
+          "Custom Icons — replace the Home icon and individual server icons with your own images. Crop, drag, zoom and reset each icon independently.",
+          "Custom Status Colors — personalize Online, Idle, Do Not Disturb and Offline with individual color pickers, Apply and Reset.",
+          "Expanded Fonts — choose from 50 device fonts with searchable categories and live previews.",
+          "Community website — share ideas and find support directly from Overview.",
+          "Update notifications — open the latest release notes directly from Discord."
+        ]},
+        {title:"Improvements",items:[
+          "Native Light, Ash, Dark and Onyx theme compatibility throughout Discord+ settings.",
+          "Smoother color picker popovers, clearer active indicators and redesigned NEW labels.",
+          "Searchable server selection with names and icon previews.",
+          "Persistent backgrounds and translucent workspace panels."
+        ]},
+        {title:"Bug fixes",items:[
+          "Fixed missing or incorrect server names in the icon picker.",
+          "Fixed original Home artwork appearing behind custom icons.",
+          "Fixed native settings navigation disappearing when opening Discord+ or release notes.",
+          "Improved settings injection and background restoration after navigation and reload."
+        ]}
+      ]
+    },
     {version:"0.1.31",name:"Personalization Beta",stage:"BETA",description:"The first public test of Discord+. Make Discord Web feel like your own.",groups:[
       {title:"Personalization",items:["Choose from built-in themes or create your own Solid and Gradient themes.","Fine-tune theme brightness and gradient direction.","Customize accent colors and fonts with integrated Discord-style controls."]},
       {title:"Discord+ experience",items:["Integrated settings with automatic saving.","A welcome screen and a dedicated overview with release notes."]}
