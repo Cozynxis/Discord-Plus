@@ -432,7 +432,7 @@
     section.append(row, status);
     upload.onclick = () => input.click();
     remove.onclick = async () => {
-      try { await saveWallpaper(""); remove.disabled = true; status.textContent = "Background removed."; status.classList.remove("dp-wallpaper-active"); }
+      try { await saveWallpaper("");await chrome.storage.local.remove("dpCustomIcons"); remove.disabled = true; status.textContent = "Background removed."; status.classList.remove("dp-wallpaper-active"); }
       catch { status.textContent = "Could not remove background."; }
     };
     input.onchange = async () => {
@@ -514,6 +514,7 @@
     const backgroundGroup=group("Custom Background","Upload a local image and preview it before applying.");
     backgroundGroup.querySelector("h3").append(el("span","dp-new-tag","NEW"));
     wallpaperSettings(backgroundGroup);
+    iconSettings(group("Custom Icons","Personalize your Home icon and individual server icons."));
     const a=group("Accent Color","Personalize buttons and highlights with your own color.");
     const picker=el("div","dp-picker");const sv=el("div","dp-sv");const dot=el("span","dp-picker-dot");sv.append(dot);const hue=el("div","dp-hue");const hd=el("span","dp-hue-dot");hue.append(hd);
     const row=el("div","dp-picker-row");const hex=el("input","dp-hex");hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label","HEX color");const sw=el("span","dp-swatch");const reset=el("button","dp-native-button","Reset to Original");reset.type="button";row.append(sw,hex,reset);
@@ -558,6 +559,63 @@
     const resetAll=el("button","dp-native-button","Reset all personalization");resetAll.type="button";resetAll.onclick=async()=>{try{await saveWallpaper("");}catch{return;}Object.assign(state,defaults);custom=structuredClone(customDefault);savePersonal("theme","Default");renderPanel();};wrap.append(resetAll);return wrap;
   }
 
+
+  let customIcons = {};
+  const iconSelector = '[data-list-item-id^="guildsnav___"]';
+  function iconKey(node) {
+    const id = node.getAttribute("data-list-item-id")?.split("___")[1];
+    return id === "@me" || id === "home" ? "home" : /^\d+$/.test(id || "") ? id : null;
+  }
+  function applyIcons() {
+    for (const node of document.querySelectorAll(iconSelector)) {
+      const key = iconKey(node), image = customIcons[key];
+      const target = node.querySelector('[class*="childWrapper_"],[class*="icon_"],[class*="acronym_"]');
+      if (!target) continue;
+      const host = target instanceof HTMLImageElement ? target.parentElement : target;
+      if (!host) continue;
+      let overlay = host.querySelector(":scope > .dp-custom-icon-overlay");
+      if (!image) { overlay?.remove(); continue; }
+      if (!overlay) { overlay = el("img","dp-custom-icon-overlay"); overlay.alt=""; host.append(overlay); }
+      if (overlay.getAttribute("src") !== image) overlay.src=image;
+    }
+  }
+  chrome.storage.local.get("dpCustomIcons", data => {customIcons=data.dpCustomIcons || {};applyIcons();});
+  chrome.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes.dpCustomIcons){customIcons=changes.dpCustomIcons.newValue||{};applyIcons();}});
+  let iconFrame=0;
+  new MutationObserver(()=>{if(!iconFrame)iconFrame=requestAnimationFrame(()=>{iconFrame=0;applyIcons();});}).observe(document.documentElement,{childList:true,subtree:true});
+  async function storeIcon(key,image) {
+    const next={...customIcons};if(image)next[key]=image;else delete next[key];
+    await chrome.storage.local.set({dpCustomIcons:next});customIcons=next;applyIcons();
+  }
+  function iconSettings(section) {
+    const grid=el("div","dp-icon-grid");
+    const servers=[...document.querySelectorAll(iconSelector)].filter(n=>/^\d+$/.test(iconKey(n)||""));
+    const select=el("select","dp-icon-select");
+    for(const n of servers){const option=el("option","",n.getAttribute("aria-label")||n.querySelector("[aria-label]")?.getAttribute("aria-label")||"Server "+iconKey(n));option.value=iconKey(n);select.append(option);}
+    const current=location.pathname.match(/\/channels\/(\d+)/)?.[1];if(current&&servers.some(n=>iconKey(n)===current))select.value=current;
+    function card(label,keyFor,extra) {
+      const card=el("div","dp-icon-card"), preview=el("div","dp-icon-sample"), actions=el("div","dp-icon-actions");
+      const change=el("button","dp-native-button","Change"),reset=el("button","dp-native-button","Reset"),file=el("input");
+      change.type=reset.type="button";file.type="file";file.accept="image/png,image/jpeg,image/webp";file.hidden=true;
+      const status=el("small","dp-icon-status");
+      function refresh(){const key=keyFor();preview.replaceChildren();const original=servers.find(n=>iconKey(n)===key)?.querySelector("img:not(.dp-custom-icon-overlay)")?.src;const src=customIcons[key]||original;if(src){const img=el("img");img.src=src;img.alt="";preview.append(img);}else preview.textContent=label==="Home Icon"?"⌂":"#";change.disabled=!key;reset.disabled=!customIcons[key];}
+      change.onclick=()=>file.click();
+      reset.onclick=async()=>{try{await storeIcon(keyFor(),"");refresh();}catch(e){status.textContent=e.message;}};
+      file.onchange=async()=>{const f=file.files[0];file.value="";if(!f)return;try{if(f.size>8*1024*1024||!["image/png","image/jpeg","image/webp"].includes(f.type))throw Error("Choose a PNG, JPEG or WebP under 8 MB.");const bitmap=await createImageBitmap(f);editIcon(keyFor(),bitmap,refresh);}catch(e){status.textContent=e.message;}};
+      card.append(el("strong","",label));if(extra){card.append(extra);extra.onchange=refresh;}card.append(preview,actions,file,status);actions.append(change,reset);refresh();return card;
+    }
+    grid.append(card("Home Icon",()=>"home"),card("Server Icon",()=>select.value,select));section.append(grid);
+  }
+  function editIcon(key,bitmap,onSaved) {
+    const dialog=el("dialog","dp-icon-dialog"), canvas=el("canvas"), controls=el("div","dp-icon-controls"),actions=el("div","dp-icon-actions");
+    canvas.width=canvas.height=128;
+    let zoom=1,x=0,y=0;
+    const draw=()=>{const ctx=canvas.getContext("2d");ctx.clearRect(0,0,128,128);const scale=Math.max(128/bitmap.width,128/bitmap.height)*zoom;const w=bitmap.width*scale,h=bitmap.height*scale;ctx.drawImage(bitmap,(128-w)/2+x*Math.max(0,w-128)/2,(128-h)/2+y*Math.max(0,h-128)/2,w,h);};
+    for(const [label,min,max,step,value,update] of [["Scale",1,3,.01,1,v=>zoom=v],["Horizontal position",-1,1,.01,0,v=>x=v],["Vertical position",-1,1,.01,0,v=>y=v]]){const row=el("label","",label),range=el("input");range.type="range";range.min=min;range.max=max;range.step=step;range.value=value;range.oninput=()=>{update(Number(range.value));draw();};row.append(range);controls.append(row);}
+    const cancel=el("button","dp-native-button","Cancel"),save=el("button","dp-native-button dp-wallpaper-apply","Save icon"),status=el("small","dp-icon-status");
+    cancel.type=save.type="button";cancel.onclick=()=>dialog.close();save.onclick=async()=>{save.disabled=true;try{await storeIcon(key,canvas.toDataURL("image/png"));onSaved();dialog.close();}catch(e){status.textContent=e.message;save.disabled=false;}};
+    actions.append(cancel,save);dialog.append(el("h2","","Preview icon"),el("p","","Adjust the scale and position before saving."),canvas,controls,status,actions);document.body.append(dialog);dialog.addEventListener("close",()=>{bitmap.close();dialog.remove();},{once:true});dialog.addEventListener("click",e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});draw();dialog.showModal();
+  }
   function createBrandLogo() {
     const img = el("img", "dp-brand-logo");
     img.src = chrome.runtime.getURL("assets/icons/icon-128.png");

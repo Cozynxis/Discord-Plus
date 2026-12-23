@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Added local custom Home and per-server icons with image upload, crop preview, scale, positioning and reset.
 - Expanded Custom Font to 50 device font choices plus Default, with searchable categories and live typeface samples.
 - Removed the homepage wallpaper showcase for a cleaner layout.
 - Improved the homepage wallpaper preview with continuous image framing and translucent interface panels.

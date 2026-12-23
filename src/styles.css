@@ -427,3 +427,20 @@ html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="reaction_"],[class*=" rea
 .dp-font-category{padding:9px 8px 4px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted,#949ba4)}
 .dp-font-option[aria-pressed="true"]{background:var(--background-modifier-selected,#393b44);color:var(--text-normal,#fff)}
 .dp-font-note{display:block;padding:8px 5px 2px;color:var(--text-muted,#949ba4);font-size:11px;line-height:1.4}
+
+.dp-icon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.dp-icon-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;border:1px solid var(--border-subtle,#42434a);border-radius:10px;background:var(--background-secondary,#232428)}
+.dp-icon-sample{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--background-tertiary,#1e1f22);font-size:30px;overflow:hidden;margin:auto}
+.dp-icon-sample img{width:100%;height:100%;object-fit:cover}
+.dp-icon-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dp-icon-select{max-width:100%;background:var(--background-tertiary,#1e1f22);color:var(--text-normal,#ddd);border:1px solid var(--border-subtle,#444);border-radius:6px;padding:6px}
+.dp-icon-dialog{width:min(420px,90vw);box-sizing:border-box;padding:24px;border:1px solid var(--border-subtle,#444);border-radius:12px;background:var(--background-surface-high,#292b31);color:var(--text-normal,#ddd);animation:dpUpdateIn .25s ease both}
+.dp-icon-dialog::backdrop{background:#0009}
+.dp-icon-dialog canvas{display:block;width:128px;height:128px;border-radius:36px;margin:20px auto;background:#17181d}
+.dp-icon-controls{display:grid;gap:12px;margin:16px 0}
+.dp-icon-controls label{display:grid;gap:6px;font-size:13px}
+.dp-icon-controls input{width:100%;accent-color:var(--brand-500,#5865f2)}
+.dp-icon-status{color:var(--text-muted,#aaa)}
+[data-list-item-id^="guildsnav___"] :has(> .dp-custom-icon-overlay){position:relative!important;overflow:hidden}
+.dp-custom-icon-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:2;pointer-events:none;border-radius:inherit}
+@media(max-width:500px){.dp-icon-grid{grid-template-columns:1fr}}
