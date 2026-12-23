@@ -535,3 +535,11 @@ a[href="/channels/@me"] :has(> .dp-custom-icon-overlay){position:relative!import
 .dp-wallpaper-header h3,.dp-update-content strong,.dp-icon-dialog h3{color:var(--dp-ui-text)}
 .dp-update-version{color:var(--text-brand,var(--text-link,var(--dp-ui-text)))}
 #dp-settings-panel :is(button,input):focus-visible,.dp-icon-dialog :is(button,input):focus-visible,.dp-wallpaper-dialog button:focus-visible{outline:2px solid var(--focus-primary,var(--brand-500,#5865f2));outline-offset:2px}
+
+/* Consistent feature labels and positive status feedback. */
+#dp-settings-panel .dp-status-notice.dp-status-active{color:var(--text-positive,var(--status-positive,#23a55a))!important;font-weight:600}
+.dp-status-active::before{content:"✓";display:inline-block;margin-right:6px}
+.dp-new-tag{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-left:9px;padding:3px 8px;border:1px solid #a78bfa70;border-radius:6px;background:linear-gradient(115deg,#5126a0,#7438c9);color:#fff;font-size:10px;font-weight:800;line-height:14px;letter-spacing:.07em;box-shadow:0 2px 9px #9254ef35;transition:box-shadow .2s,transform .2s}
+.dp-new-tag::before{content:"✦";font-size:10px;line-height:1;color:#e9ddff}
+.dp-new-tag:hover{box-shadow:0 2px 13px #9254ef65;transform:translateY(-1px)}
+@media(prefers-reduced-motion:reduce){.dp-new-tag{transition:none}.dp-new-tag:hover{transform:none}}

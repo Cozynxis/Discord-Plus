@@ -514,7 +514,9 @@
     const backgroundGroup=group("Custom Background","Upload a local image and preview it before applying.");
     backgroundGroup.querySelector("h3").append(el("span","dp-new-tag","NEW"));
     wallpaperSettings(backgroundGroup);
-    iconSettings(group("Custom Icons","Personalize your Home icon and individual server icons."));
+    const iconsGroup=group("Custom Icons","Personalize your Home icon and individual server icons.");
+    iconsGroup.querySelector("h3").append(el("span","dp-new-tag","NEW"));
+    iconSettings(iconsGroup);
     const statusGroup=group("Custom Status Colors","Customize the colors of Discord’s four presence indicators.");
     statusGroup.querySelector("h3").append(el("span","dp-new-tag","NEW"));
     statusColorSettings(statusGroup);
@@ -730,14 +732,15 @@
       let H=0,S=0,V=1;
       function read(color){const [r,g,b]=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;V=max;S=max?d/max:0;H=d?60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4):0;}
       function draw(){const f=n=>{const k=(n+H/60)%6;return Math.round(255*(V-V*S*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,"0");};draft[key]="#"+f(5)+f(3)+f(1);shape.setAttribute("fill",draft[key]);hex.value=draft[key];sv.style.backgroundColor="hsl("+H+" 100% 50%)";dot.style.left=S*100+"%";dot.style.top=(1-V)*100+"%";hd.style.left=H/360*100+"%";sw.style.background=draft[key];value.textContent=draft[key].toUpperCase();}
-      function drag(node,update){const move=e=>{const r=node.getBoundingClientRect();const clamp=v=>Math.max(0,Math.min(1,v));update(clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height));draw();notice.textContent="Unsaved changes";};node.onpointerdown=e=>{node.setPointerCapture(e.pointerId);move(e);};node.onpointermove=e=>{if(node.hasPointerCapture(e.pointerId))move(e);};}
+      function drag(node,update){const move=e=>{const r=node.getBoundingClientRect();const clamp=v=>Math.max(0,Math.min(1,v));update(clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height));draw();notice.classList.remove("dp-status-active");notice.textContent="Unsaved changes";};node.onpointerdown=e=>{node.setPointerCapture(e.pointerId);move(e);};node.onpointermove=e=>{if(node.hasPointerCapture(e.pointerId))move(e);};}
       drag(sv,(x,y)=>{S=x;V=1-y;});drag(hue,x=>{H=x*360;});
-      hex.onchange=()=>{if(validColor(hex.value)){read(hex.value);notice.textContent="Unsaved changes";}draw();};
+      hex.onchange=()=>{if(validColor(hex.value)){read(hex.value);notice.classList.remove("dp-status-active");notice.textContent="Unsaved changes";}draw();};
       card.addEventListener("dp-status-reset",()=>{read(statusDefaults[key]);draw();});
       read(draft[key]);draw();card.append(svg,el("strong","",statusLabels[key]),trigger,picker);grid.append(card);
     }
-    apply.onclick=async()=>{closePicker();apply.disabled=true;try{await chrome.storage.local.set({dpStatusColors:{...draft}});statusColors={...draft};applyStatusColors();notice.textContent="Custom status colors active.";}catch{notice.textContent="Could not save colors.";}finally{apply.disabled=false;}};
-    reset.onclick=async()=>{closePicker();try{await chrome.storage.local.remove("dpStatusColors");statusColors={};applyStatusColors();for(const card of grid.children)card.dispatchEvent(new Event("dp-status-reset"));notice.textContent="Original colors restored.";}catch{notice.textContent="Could not reset colors.";}};
+    apply.onclick=async()=>{closePicker();apply.disabled=true;try{await chrome.storage.local.set({dpStatusColors:{...draft}});statusColors={...draft};applyStatusColors();notice.classList.add("dp-status-active");notice.textContent="Custom status colors active.";}catch{notice.classList.remove("dp-status-active");notice.textContent="Could not save colors.";}finally{apply.disabled=false;}};
+    reset.onclick=async()=>{closePicker();try{await chrome.storage.local.remove("dpStatusColors");statusColors={};applyStatusColors();for(const card of grid.children)card.dispatchEvent(new Event("dp-status-reset"));notice.classList.remove("dp-status-active");notice.textContent="Original colors restored.";}catch{notice.textContent="Could not reset colors.";}};
+    if(Object.keys(statusColors).length){notice.classList.add("dp-status-active");notice.textContent="Custom status colors active.";}
     actions.append(reset,apply);section.append(grid,actions,notice);
   }
   function createBrandLogo() {
