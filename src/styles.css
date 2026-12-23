@@ -492,3 +492,46 @@ a[href="/channels/@me"] :has(> .dp-custom-icon-overlay){position:relative!import
 .dp-status-popover .dp-hex{width:100%;box-sizing:border-box}
 @keyframes dpStatusOpen{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dp-status-popover:popover-open{animation:none}}
+
+/* Settings-only theme adapter: native Light, Ash, Dark and Onyx tokens.
+   Keep the custom theme engine and intentionally colored previews untouched. */
+:where(#dp-settings-panel,#dp-sidebar-entry,.dp-wallpaper-dialog,.dp-icon-dialog,.dp-update-notice){
+  --dp-ui-text:var(--text-default,var(--text-normal,#dbdee1));
+  --dp-ui-muted:var(--text-muted,var(--text-secondary,#949ba4));
+  --dp-ui-card:var(--background-base-lower,var(--background-secondary,#292b31));
+  --dp-ui-input:var(--input-background,var(--background-base-lowest,var(--background-tertiary,#1e1f22)));
+  --dp-ui-popup:var(--background-surface-high,var(--background-floating,#292b31));
+  --dp-ui-border:var(--border-subtle,var(--background-modifier-accent,#42434a));
+  --dp-ui-hover:var(--background-mod-subtle,var(--background-modifier-hover,#36373e));
+  --dp-ui-selected:var(--background-mod-strong,var(--background-modifier-selected,#414249));
+  --dp-ui-button:var(--button-secondary-background,var(--control-secondary-background-default,var(--dp-ui-card)));
+}
+:where(.theme-light,.theme-light *) :is(#dp-settings-panel,#dp-sidebar-entry,.dp-wallpaper-dialog,.dp-icon-dialog,.dp-update-notice){
+  --dp-ui-text:var(--text-default,var(--text-normal,#242429));
+  --dp-ui-muted:var(--text-muted,var(--text-secondary,#565861));
+  --dp-ui-card:var(--background-base-lower,var(--background-secondary,#f2f3f5));
+  --dp-ui-input:var(--input-background,var(--background-base-lowest,var(--background-tertiary,#e3e5e8)));
+  --dp-ui-popup:var(--background-surface-high,var(--background-floating,#fff));
+  --dp-ui-border:var(--border-subtle,var(--background-modifier-accent,#d5d7dc));
+  --dp-ui-hover:var(--background-mod-subtle,var(--background-modifier-hover,#e4e5e9));
+  --dp-ui-selected:var(--background-mod-strong,var(--background-modifier-selected,#d9dce2));
+  color-scheme:light;
+}
+:where(.theme-dark,.theme-darker,.theme-midnight,.theme-ash,.theme-onyx) :is(#dp-settings-panel,.dp-wallpaper-dialog,.dp-icon-dialog,.dp-update-notice){color-scheme:dark}
+#dp-settings-panel,.dp-wallpaper-dialog,.dp-icon-dialog,.dp-update-notice{color:var(--dp-ui-text)}
+#dp-settings-panel :is(h1,h2,h3,h4,strong,.dp-overview,.dp-overview-author,.dp-overview-version,.dp-release-stage,.dp-release-arrow,.dp-release-choice,.dp-font-option,.dp-server-option,.dp-status-trigger,.dp-editor-color,.dp-theme-card){color:var(--dp-ui-text)}
+#dp-settings-panel :is(.dp-description,.dp-version,.dp-overview-note,.dp-news-sub,.dp-release-number,.dp-release-frame p,.dp-overview-hero p,.dp-community-callout span,.dp-font-note,.dp-font-category,.dp-icon-status,.dp-status-notice,.dp-footer),.dp-update-content p{color:var(--dp-ui-muted)}
+#dp-settings-panel :is(.dp-theme-card,.dp-picker,.dp-font-trigger,.dp-font-sample,.dp-editor-color,.dp-release-frame,.dp-release-choice,.dp-release-arrow,.dp-icon-card,.dp-status-card){background-color:var(--dp-ui-card);border-color:var(--dp-ui-border)}
+#dp-settings-panel :is(.dp-hex,.dp-font-search,.dp-icon-select,.dp-status-trigger,.dp-icon-sample,.dp-editor-track),.dp-icon-dialog input:not([type=range]){background-color:var(--dp-ui-input);color:var(--dp-ui-text);border-color:var(--dp-ui-border)}
+#dp-settings-panel :is(.dp-font-list,.dp-server-options,.dp-status-popover),.dp-wallpaper-dialog,.dp-icon-dialog,.dp-update-notice{background-color:var(--dp-ui-popup);border-color:var(--dp-ui-border)}
+#dp-settings-panel :is(.dp-section,.dp-theme-editor,.dp-overview-hero,.dp-release-group,.dp-footer),#dp-subnav{border-color:var(--dp-ui-border)}
+:is(#dp-settings-panel,.dp-wallpaper-dialog,.dp-icon-dialog,.dp-update-notice) .dp-native-button:not(.dp-wallpaper-apply){background-color:var(--dp-ui-button);color:var(--dp-ui-text)}
+:is(#dp-settings-panel,.dp-wallpaper-dialog,.dp-icon-dialog,.dp-update-notice) .dp-native-button:not(.dp-wallpaper-apply):hover,#dp-settings-panel :is(.dp-font-option,.dp-server-option,.dp-status-trigger,.dp-release-arrow,.dp-release-choice):hover{background-color:var(--dp-ui-hover)}
+#dp-settings-panel :is(.dp-font-option,.dp-server-option,.dp-release-choice)[aria-pressed="true"]{background-color:var(--dp-ui-selected)}
+#dp-settings-panel .dp-theme-card[aria-pressed="true"],#dp-settings-panel .dp-status-card:has(.dp-status-trigger[aria-expanded="true"]){border-color:var(--brand-500,#5865f2)}
+#dp-sidebar-entry .dp-subtab{color:var(--dp-ui-muted)}
+#dp-sidebar-entry .dp-subtab:hover,#dp-sidebar-entry .dp-sub-selected{color:var(--dp-ui-text)}
+#dp-sidebar-entry .dp-sub-selected::before{background:var(--dp-ui-text)}
+.dp-wallpaper-header h3,.dp-update-content strong,.dp-icon-dialog h3{color:var(--dp-ui-text)}
+.dp-update-version{color:var(--text-brand,var(--text-link,var(--dp-ui-text)))}
+#dp-settings-panel :is(button,input):focus-visible,.dp-icon-dialog :is(button,input):focus-visible,.dp-wallpaper-dialog button:focus-visible{outline:2px solid var(--focus-primary,var(--brand-500,#5865f2));outline-offset:2px}
