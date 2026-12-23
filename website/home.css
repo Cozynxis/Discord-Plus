@@ -154,3 +154,5 @@
 .home-faq .faq-drop p { margin:0; padding:0 18px 18px; }
 .home-faq details[open] { border-color:#65557f; }
 @media(prefers-reduced-motion:reduce){.home-faq summary::after{transition:none}}
+
+.feature-new{font-size:10px;letter-spacing:.06em;color:#c4b5fd;background:#8270ef25;border-radius:4px;padding:3px 6px;vertical-align:middle}.wallpaper-art{height:92px;border-radius:9px;display:grid;grid-template-columns:22% 1fr 22%;gap:2px;overflow:hidden;background:radial-gradient(ellipse at 70% 20%,#c9a2ff,transparent 55%),linear-gradient(145deg,#24476b,#614d89 55%,#c08c85);margin:12px 0}.wallpaper-art i{background:#171824a6}.wallpaper-art i:nth-child(2){background:#17182422}

@@ -11,6 +11,7 @@ $("#prepare").onclick = async () => {
     const {error} = await db.from("uninstall_feedback").insert({reason,feedback});
     if (error) throw error;
     submitted = true;
+    $("#feedback-status").classList.add("feedback-success");
     $("#feedback-status").textContent = "Thank you. Your feedback has been submitted privately.";
     $("#prepare").textContent = "Submitted";
     $("#reasons").disabled = true;

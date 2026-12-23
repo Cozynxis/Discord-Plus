@@ -15,10 +15,10 @@
       <img src="../assets/icon.png" alt="Discord+ logo">
       <div class="eyebrow">EXTENSION UNINSTALLED</div>
       <h1>Thanks for trying Discord+</h1>
-      <p>Discord+ has been removed from Chrome. Your choice is respected, and you don't need to do anything else.</p>
+      <p>Discord+ has been removed from Chrome. No further action is required.</p>
     </div>
     <div class="uninstall-card">
-      <h2>Want to share feedback?</h2>
+      <div class="feedback-kicker">OPTIONAL FEEDBACK</div><h2>Share your experience</h2>
       <p>Feedback is completely optional. Your reason and optional feedback will be stored privately for the project administrators.</p>
       <fieldset id="reasons">
         <legend>Why did you uninstall Discord+?</legend>
@@ -30,9 +30,8 @@
       </fieldset>
       <label for="feedback">Additional feedback (optional)</label>
       <textarea id="feedback" maxlength="1500" rows="4" placeholder="What could be improved? Please avoid private information."></textarea>
-      <div class="uninstall-actions"><button class="button primary" id="prepare" type="button">Submit feedback</button><a class="button" href="../">Skip</a></div>
-      <p id="feedback-status" role="status">Nothing is sent until you submit.</p>
-      <div id="feedback-next" hidden><textarea id="draft" readonly rows="5" aria-label="Prepared feedback"></textarea><div class="uninstall-actions"><button class="button" id="copy" type="button">Copy feedback</button><a class="button" href="../support/">Open private support</a><a class="button" href="https://github.com/Cozynxis/Discord-Plus/issues/new">Open GitHub issue</a></div><p>Paste your feedback into the channel you choose. GitHub issues are public.</p></div>
+      <div class="uninstall-actions"><button class="button primary" id="prepare" type="button">Submit feedback</button></div>
+      <p id="feedback-status" aria-live="polite" role="status">Nothing is sent until you submit. You can close this page at any time.</p>
     </div>
     <div class="uninstall-links">
       <a href="../support/"><strong>Support</strong><span>Get help or report an issue.</span></a>

@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Updated website feature previews for the upcoming release and refined the optional uninstall feedback page.
 - Connected optional uninstall feedback to Supabase and added private admin statistics and response management.
 - Added uninstall landing page with optional feedback draft, support links and automatic Chrome uninstall URL.
 - Polished the update notification and unified its wording for installation testing and updates.
