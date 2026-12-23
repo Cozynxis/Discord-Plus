@@ -458,3 +458,10 @@ html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="reaction_"],[class*=" rea
 
 .dp-icon-sample svg{width:36px;height:36px;color:var(--interactive-normal,#dbdee1)}
 a[href="/channels/@me"] :has(> .dp-custom-icon-overlay){position:relative!important;overflow:hidden}
+
+.dp-icon-replaced > :not(.dp-custom-icon-overlay){visibility:hidden!important}
+.dp-icon-replaced{background-image:none!important}
+.dp-icon-replaced::before,.dp-icon-replaced::after{visibility:hidden!important}
+.dp-icon-dialog canvas{width:min(256px,65vw);height:auto;aspect-ratio:1;border-radius:25%;cursor:grab;touch-action:none}
+.dp-icon-dialog canvas.dragging{cursor:grabbing}
+.dp-icon-dialog{width:min(480px,90vw)}

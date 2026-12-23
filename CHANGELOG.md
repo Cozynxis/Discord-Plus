@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Hide original icon artwork while customized, add drag and wheel crop controls, and improve server name lookup.
 - Improved native Home icon preview, alternate Home artwork detection and server name discovery.
 - Added searchable server icon picker with server thumbnails and improved icon target detection.
 - Added local custom Home and per-server icons with image upload, crop preview, scale, positioning and reset.

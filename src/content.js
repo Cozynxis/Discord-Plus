@@ -563,7 +563,7 @@
   let customIcons = {};
   let serverNames={};
   chrome.storage.local.get("dpServerNames",d=>{serverNames=d.dpServerNames||{};});
-  document.addEventListener("pointerover",e=>{const n=e.target.closest?.(iconSelector);const key=n&&iconKey(n);if(!key||key==="home")return;setTimeout(()=>{if(!n.matches(":hover"))return;const tip=[...document.querySelectorAll('[role="tooltip"]')].find(t=>t.getClientRects().length);const name=tip?.querySelector('[class*="guildName_"],[class*="name_"]')?.textContent?.trim()||tip?.textContent?.trim();if(name&&name.length<100&&serverNames[key]!==name){serverNames[key]=name;chrome.storage.local.set({dpServerNames:serverNames});}},700);});
+  document.addEventListener("pointerover",e=>{const n=e.target.closest?.(iconSelector);const key=n&&iconKey(n);if(!key||key==="home")return;setTimeout(()=>{if(!n.matches(":hover"))return;const tip=[...document.querySelectorAll('[role="tooltip"]')].find(t=>t.getClientRects().length);const name=tip?.querySelector('[class*="guildName_"],[class*="name_"]')?.textContent?.trim()||tip?.textContent?.trim();if(name&&name.length<100&&!/^\d+$/.test(name)&&serverNames[key]!==name){serverNames[key]=name;chrome.storage.local.set({dpServerNames:serverNames});}},700);});
   const iconSelector = '[data-list-item-id^="guildsnav___"], a[href="/channels/@me"]';
   function iconKey(node) {
     if(node.matches('a[href="/channels/@me"]'))return "home";
@@ -578,7 +578,8 @@
       const host = target instanceof HTMLImageElement || target instanceof SVGElement ? target.parentElement : target;
       if (!host) continue;
       let overlay = host.querySelector(":scope > .dp-custom-icon-overlay");
-      if (!image) { overlay?.remove(); continue; }
+      if (!image) { overlay?.remove(); host.classList.remove("dp-icon-replaced"); continue; }
+      host.classList.add("dp-icon-replaced");
       if (!overlay) { overlay = el("img","dp-custom-icon-overlay"); overlay.alt=""; host.append(overlay); }
       if (overlay.getAttribute("src") !== image) overlay.src=image;
     }
@@ -604,12 +605,17 @@
     const current=location.pathname.match(/\/channels\/(\d+)/)?.[1];
     select.value=servers.some(n=>iconKey(n)===current)?current:"";
     function serverName(n){
+      const linked=(n.getAttribute("aria-labelledby")||"").split(/\s+/).map(id=>document.getElementById(id)?.textContent?.trim()).filter(Boolean);
+      const currentId=location.pathname.match(/\/channels\/(\d+)/)?.[1];
+      const header=currentId===iconKey(n)?document.querySelector('[class*="sidebar_"] [class*="header_"] [class*="name_"],[class*="sidebar_"] [class*="guildName_"]')?.textContent?.trim():null;
+      if(header)return header;
+      if(linked.length)return linked.join(" ");
       const candidates=[n,n.closest('[role="treeitem"]'),n.closest('[class*="listItem_"]'),...n.querySelectorAll('[aria-label],[title],[alt],[data-dnd-name]')].filter(Boolean);
       for(const item of candidates)for(const attr of ["data-dnd-name","aria-label","title","alt"]){
         const value=item.getAttribute(attr)?.trim();
         if(value&&!/^\d+$/.test(value)&&!/^(server|guild|icon|server icon)$/i.test(value))return value.replace(/,\s*\d+\s+(unread|ongelezen).*$/i,"");
       }
-      return serverNames[iconKey(n)]||"Server "+iconKey(n);
+      return serverNames[iconKey(n)]||"Unknown server";
     }
     function renderServers(){
       options.replaceChildren();
@@ -649,13 +655,23 @@
   }
   function editIcon(key,bitmap,onSaved) {
     const dialog=el("dialog","dp-icon-dialog"), canvas=el("canvas"), controls=el("div","dp-icon-controls"),actions=el("div","dp-icon-actions");
-    canvas.width=canvas.height=128;
+    canvas.width=canvas.height=256;
     let zoom=1,x=0,y=0;
-    const draw=()=>{const ctx=canvas.getContext("2d");ctx.clearRect(0,0,128,128);const scale=Math.max(128/bitmap.width,128/bitmap.height)*zoom;const w=bitmap.width*scale,h=bitmap.height*scale;ctx.drawImage(bitmap,(128-w)/2+x*Math.max(0,w-128)/2,(128-h)/2+y*Math.max(0,h-128)/2,w,h);};
-    for(const [label,min,max,step,value,update] of [["Scale",1,3,.01,1,v=>zoom=v],["Horizontal position",-1,1,.01,0,v=>x=v],["Vertical position",-1,1,.01,0,v=>y=v]]){const row=el("label","",label),range=el("input");range.type="range";range.min=min;range.max=max;range.step=step;range.value=value;range.oninput=()=>{update(Number(range.value));draw();};row.append(range);controls.append(row);}
+    const draw=()=>{const ctx=canvas.getContext("2d"),size=canvas.width;ctx.clearRect(0,0,size,size);const scale=Math.max(size/bitmap.width,size/bitmap.height)*zoom;const w=bitmap.width*scale,h=bitmap.height*scale;ctx.drawImage(bitmap,(size-w)/2+x*Math.max(0,w-size)/2,(size-h)/2+y*Math.max(0,h-size)/2,w,h);};
+    const range=el("input"),label=el("label","","Zoom");
+    range.type="range";range.min=1;range.max=4;range.step=.01;range.value=1;
+    const clamp=v=>Math.max(-1,Math.min(1,v));
+    function setZoom(v){zoom=Math.max(1,Math.min(4,v));range.value=zoom;draw();}
+    range.oninput=()=>setZoom(Number(range.value));label.append(range);controls.append(label);
+    canvas.addEventListener("wheel",e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.002));},{passive:false});
+    let drag=null;
+    canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY};canvas.classList.add("dragging");};
+    canvas.onpointermove=e=>{if(!drag)return;const size=canvas.width,ratio=size/canvas.getBoundingClientRect().width,scale=Math.max(size/bitmap.width,size/bitmap.height)*zoom;const w=bitmap.width*scale,h=bitmap.height*scale;if(w>size)x=clamp(x+2*(e.clientX-drag.x)*ratio/(w-size));if(h>size)y=clamp(y+2*(e.clientY-drag.y)*ratio/(h-size));drag={x:e.clientX,y:e.clientY};draw();};
+    canvas.onlostpointercapture=()=>{drag=null;canvas.classList.remove("dragging");};
+    const center=el("button","dp-native-button","Reset crop");center.type="button";center.onclick=()=>{x=y=0;setZoom(1);};controls.append(center);
     const cancel=el("button","dp-native-button","Cancel"),save=el("button","dp-native-button dp-wallpaper-apply","Save icon"),status=el("small","dp-icon-status");
     cancel.type=save.type="button";cancel.onclick=()=>dialog.close();save.onclick=async()=>{save.disabled=true;try{await storeIcon(key,canvas.toDataURL("image/png"));onSaved();dialog.close();}catch(e){status.textContent=e.message;save.disabled=false;}};
-    actions.append(cancel,save);dialog.append(el("h2","","Preview icon"),el("p","","Adjust the scale and position before saving."),canvas,controls,status,actions);document.body.append(dialog);dialog.addEventListener("close",()=>{bitmap.close();dialog.remove();},{once:true});dialog.addEventListener("click",e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});draw();dialog.showModal();
+    actions.append(cancel,save);dialog.append(el("h2","","Preview icon"),el("p","","Drag to reposition. Scroll to zoom."),canvas,controls,status,actions);document.body.append(dialog);dialog.addEventListener("close",()=>{bitmap.close();dialog.remove();},{once:true});dialog.addEventListener("click",e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});draw();dialog.showModal();
   }
   function createBrandLogo() {
     const img = el("img", "dp-brand-logo");
