@@ -562,8 +562,16 @@
 
   let customIcons = {};
   let serverNames={};
-  chrome.storage.local.get("dpServerNames",d=>{serverNames=d.dpServerNames||{};});
-  document.addEventListener("pointerover",e=>{const n=e.target.closest?.(iconSelector);const key=n&&iconKey(n);if(!key||key==="home")return;setTimeout(()=>{if(!n.matches(":hover"))return;const tip=[...document.querySelectorAll('[role="tooltip"]')].find(t=>t.getClientRects().length);const name=tip?.querySelector('[class*="guildName_"],[class*="name_"]')?.textContent?.trim()||tip?.textContent?.trim();if(name&&name.length<100&&!/^\d+$/.test(name)&&serverNames[key]!==name){serverNames[key]=name;chrome.storage.local.set({dpServerNames:serverNames});}},700);});
+  const serverNameCache="dpVerifiedServerNames";
+  chrome.storage.local.get(serverNameCache,d=>{serverNames={...(d[serverNameCache]||{}),...serverNames};});
+  document.addEventListener("dp-server-names-ready",()=>{
+    for(const n of document.querySelectorAll("[data-dp-guild-name]")){
+      const key=iconKey(n),name=n.getAttribute("data-dp-guild-name");
+      if(key&&key!=="home"&&name&&name.length<=100)serverNames[key]=name;
+    }
+    chrome.storage.local.set({[serverNameCache]:serverNames});
+    document.querySelectorAll(".dp-server-picker").forEach(n=>n.dispatchEvent(new Event("dp-names-changed")));
+  });
   const iconSelector = '[data-list-item-id^="guildsnav___"], a[href="/channels/@me"]';
   function iconKey(node) {
     if(node.matches('a[href="/channels/@me"]'))return "home";
@@ -605,18 +613,18 @@
     const current=location.pathname.match(/\/channels\/(\d+)/)?.[1];
     select.value=servers.some(n=>iconKey(n)===current)?current:"";
     function serverName(n){
-      const linked=(n.getAttribute("aria-labelledby")||"").split(/\s+/).map(id=>document.getElementById(id)?.textContent?.trim()).filter(Boolean);
+      const key=iconKey(n);
+      const verified=n.getAttribute("data-dp-guild-name")||serverNames[key];
+      if(verified)return verified;
       const currentId=location.pathname.match(/\/channels\/(\d+)/)?.[1];
-      const header=currentId===iconKey(n)?document.querySelector('[class*="sidebar_"] [class*="header_"] [class*="name_"],[class*="sidebar_"] [class*="guildName_"]')?.textContent?.trim():null;
-      if(header)return header;
-      if(linked.length)return linked.join(" ");
-      const candidates=[n,n.closest('[role="treeitem"]'),n.closest('[class*="listItem_"]'),...n.querySelectorAll('[aria-label],[title],[alt],[data-dnd-name]')].filter(Boolean);
-      for(const item of candidates)for(const attr of ["data-dnd-name","aria-label","title","alt"]){
-        const value=item.getAttribute(attr)?.trim();
-        if(value&&!/^\d+$/.test(value)&&!/^(server|guild|icon|server icon)$/i.test(value))return value.replace(/,\s*\d+\s+(unread|ongelezen).*$/i,"");
-      }
-      return serverNames[iconKey(n)]||"Unknown server";
+      const header=currentId===key?document.querySelector('[class*="sidebar_"] [class*="header_"] [class*="name_"],[class*="sidebar_"] [class*="guildName_"]')?.textContent?.trim():null;
+      return header||"Unknown server";
     }
+    select.addEventListener("dp-names-changed",()=>{
+      const selected=[...document.querySelectorAll(iconSelector)].find(n=>iconKey(n)===select.value);
+      if(selected)trigger.textContent=serverName(selected);
+      if(!list.hidden)renderServers();
+    });
     function renderServers(){
       options.replaceChildren();
       const nodes=[...document.querySelectorAll(iconSelector)].filter(n=>/^\d+$/.test(iconKey(n)||""));
@@ -633,7 +641,7 @@
       if(!options.children.length)options.append(el("small","","No servers found. Open your server folders to show more."));
     }
     const selected=servers.find(n=>iconKey(n)===select.value);if(selected)trigger.textContent=serverName(selected);
-    trigger.onclick=()=>{list.hidden=!list.hidden;trigger.setAttribute("aria-expanded",String(!list.hidden));if(!list.hidden){renderServers();search.focus();}};
+    trigger.onclick=()=>{list.hidden=!list.hidden;trigger.setAttribute("aria-expanded",String(!list.hidden));if(!list.hidden){renderServers();document.dispatchEvent(new Event("dp-request-server-names"));search.focus();}};
     search.oninput=renderServers;
     function card(label,keyFor,extra) {
       const card=el("div","dp-icon-card"), preview=el("div","dp-icon-sample"), actions=el("div","dp-icon-actions");

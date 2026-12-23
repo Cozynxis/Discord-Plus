@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Resolve server names from matching rendered guild data instead of tooltip descriptions; refresh the picker when names arrive.
 - Hide original icon artwork while customized, add drag and wheel crop controls, and improve server name lookup.
 - Improved native Home icon preview, alternate Home artwork detection and server name discovery.
 - Added searchable server icon picker with server thumbnails and improved icon target detection.

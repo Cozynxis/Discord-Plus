@@ -3,11 +3,21 @@
   "name": "Discord+",
   "description": "Extra customization and quality-of-life features for Discord Web.",
   "version": "0.1.32",
-  "minimum_chrome_version": "102",
+  "minimum_chrome_version": "111",
   "permissions": [
     "storage"
   ],
   "content_scripts": [
+    {
+      "matches": [
+        "https://discord.com/*"
+      ],
+      "js": [
+        "src/guild-names.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
     {
       "matches": [
         "https://discord.com/*"
