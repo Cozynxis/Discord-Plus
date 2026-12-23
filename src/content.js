@@ -91,7 +91,7 @@
     if (title) { previousPanel.title = title; previousPanel.titleText = title.textContent; title.textContent = "Discord+ Settings"; }
     dialog?.classList.add("dp-page-active");
     findSidebar()?.classList.add("dp-native-collapsed");
-    dialog?.classList.add("dp-collapse-all-native");
+
     renderPanel();
     selectTab(true);
   }
