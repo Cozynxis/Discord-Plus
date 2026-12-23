@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Fixed build validation for content scripts without CSS files.
 - Resolve server names from matching rendered guild data instead of tooltip descriptions; refresh the picker when names arrive.
 - Hide original icon artwork while customized, add drag and wheel crop controls, and improve server name lookup.
 - Improved native Home icon preview, alternate Home artwork detection and server name discovery.
