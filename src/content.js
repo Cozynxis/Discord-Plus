@@ -561,17 +561,21 @@
 
 
   let customIcons = {};
-  const iconSelector = '[data-list-item-id^="guildsnav___"]';
+  let serverNames={};
+  chrome.storage.local.get("dpServerNames",d=>{serverNames=d.dpServerNames||{};});
+  document.addEventListener("pointerover",e=>{const n=e.target.closest?.(iconSelector);const key=n&&iconKey(n);if(!key||key==="home")return;setTimeout(()=>{if(!n.matches(":hover"))return;const tip=[...document.querySelectorAll('[role="tooltip"]')].find(t=>t.getClientRects().length);const name=tip?.querySelector('[class*="guildName_"],[class*="name_"]')?.textContent?.trim()||tip?.textContent?.trim();if(name&&name.length<100&&serverNames[key]!==name){serverNames[key]=name;chrome.storage.local.set({dpServerNames:serverNames});}},700);});
+  const iconSelector = '[data-list-item-id^="guildsnav___"], a[href="/channels/@me"]';
   function iconKey(node) {
+    if(node.matches('a[href="/channels/@me"]'))return "home";
     const id = node.getAttribute("data-list-item-id")?.split("___")[1];
     return id === "@me" || id === "home" ? "home" : /^\d+$/.test(id || "") ? id : null;
   }
   function applyIcons() {
     for (const node of document.querySelectorAll(iconSelector)) {
       const key = iconKey(node), image = customIcons[key];
-      const target = node.querySelector('img[class*="icon_"]:not(.dp-custom-icon-overlay),[class*="childWrapper_"],[class*="acronym_"]') || node.querySelector('img:not(.dp-custom-icon-overlay)');
+      const target = node.querySelector('img[class*="icon_"]:not(.dp-custom-icon-overlay),[class*="childWrapper_"],[class*="acronym_"]') || node.querySelector('img:not(.dp-custom-icon-overlay)') || (key==="home"?node.querySelector('svg') : null);
       if (!target) continue;
-      const host = target instanceof HTMLImageElement ? target.parentElement : target;
+      const host = target instanceof HTMLImageElement || target instanceof SVGElement ? target.parentElement : target;
       if (!host) continue;
       let overlay = host.querySelector(":scope > .dp-custom-icon-overlay");
       if (!image) { overlay?.remove(); continue; }
@@ -599,7 +603,14 @@
     list.append(search,options);select.append(trigger,list);
     const current=location.pathname.match(/\/channels\/(\d+)/)?.[1];
     select.value=servers.some(n=>iconKey(n)===current)?current:"";
-    function serverName(n){return n.getAttribute("aria-label")||n.querySelector("[aria-label]")?.getAttribute("aria-label")||n.getAttribute("title")||"Server "+iconKey(n);}
+    function serverName(n){
+      const candidates=[n,n.closest('[role="treeitem"]'),n.closest('[class*="listItem_"]'),...n.querySelectorAll('[aria-label],[title],[alt],[data-dnd-name]')].filter(Boolean);
+      for(const item of candidates)for(const attr of ["data-dnd-name","aria-label","title","alt"]){
+        const value=item.getAttribute(attr)?.trim();
+        if(value&&!/^\d+$/.test(value)&&!/^(server|guild|icon|server icon)$/i.test(value))return value.replace(/,\s*\d+\s+(unread|ongelezen).*$/i,"");
+      }
+      return serverNames[iconKey(n)]||"Server "+iconKey(n);
+    }
     function renderServers(){
       options.replaceChildren();
       const nodes=[...document.querySelectorAll(iconSelector)].filter(n=>/^\d+$/.test(iconKey(n)||""));
@@ -623,7 +634,12 @@
       const change=el("button","dp-native-button","Change"),reset=el("button","dp-native-button","Reset"),file=el("input");
       change.type=reset.type="button";file.type="file";file.accept="image/png,image/jpeg,image/webp";file.hidden=true;
       const status=el("small","dp-icon-status");
-      function refresh(){const key=keyFor();preview.replaceChildren();const original=[...document.querySelectorAll(iconSelector)].find(n=>iconKey(n)===key)?.querySelector("img:not(.dp-custom-icon-overlay)")?.src;const src=customIcons[key]||original;if(src){const img=el("img");img.src=src;img.alt="";preview.append(img);}else preview.textContent=label==="Home Icon"?"⌂":"#";change.disabled=!key;reset.disabled=!customIcons[key];}
+      function refresh(){const key=keyFor();preview.replaceChildren();const original=[...document.querySelectorAll(iconSelector)].find(n=>iconKey(n)===key)?.querySelector("img:not(.dp-custom-icon-overlay)")?.src;const src=customIcons[key]||original;if(src){const img=el("img");img.src=src;img.alt="";preview.append(img);}else if(key==="home"){
+        const home=[...document.querySelectorAll(iconSelector)].find(n=>iconKey(n)==="home");
+        const art=home?.querySelector('img:not(.dp-custom-icon-overlay),svg');
+        if(art){const copy=art.cloneNode(true);copy.removeAttribute("id");copy.setAttribute("aria-hidden","true");preview.append(copy);}
+        else {const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");const path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("fill","currentColor");path.setAttribute("d","M19.7 5.2a18 18 0 0 0-4.4-1.4l-.6 1.2a16 16 0 0 0-5.4 0l-.6-1.2a18 18 0 0 0-4.4 1.4C1.5 9.3.8 13.3 1.2 17.2a18 18 0 0 0 5.4 2.8l1.2-2a11 11 0 0 1-1.8-.9l.4-.3a13 13 0 0 0 11.2 0l.4.3-1.8.9 1.2 2a18 18 0 0 0 5.4-2.8c.5-4.5-.8-8.5-3.1-12zM8.5 14.8c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2zm7 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2z");svg.append(path);preview.append(svg);}
+      }else preview.textContent="#";change.disabled=!key;reset.disabled=!customIcons[key];}
       change.onclick=()=>file.click();
       reset.onclick=async()=>{try{await storeIcon(keyFor(),"");refresh();}catch(e){status.textContent=e.message;}};
       file.onchange=async()=>{const f=file.files[0];file.value="";if(!f)return;try{if(f.size>8*1024*1024||!["image/png","image/jpeg","image/webp"].includes(f.type))throw Error("Choose a PNG, JPEG or WebP under 8 MB.");const key=keyFor();if(!key)throw Error("Select a server first.");const bitmap=await createImageBitmap(f);editIcon(key,bitmap,refresh);}catch(e){status.textContent=e.message;}};
