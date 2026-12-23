@@ -569,7 +569,7 @@
   function applyIcons() {
     for (const node of document.querySelectorAll(iconSelector)) {
       const key = iconKey(node), image = customIcons[key];
-      const target = node.querySelector('[class*="childWrapper_"],[class*="icon_"],[class*="acronym_"]');
+      const target = node.querySelector('img[class*="icon_"]:not(.dp-custom-icon-overlay),[class*="childWrapper_"],[class*="acronym_"]') || node.querySelector('img:not(.dp-custom-icon-overlay)');
       if (!target) continue;
       const host = target instanceof HTMLImageElement ? target.parentElement : target;
       if (!host) continue;
@@ -590,18 +590,43 @@
   function iconSettings(section) {
     const grid=el("div","dp-icon-grid");
     const servers=[...document.querySelectorAll(iconSelector)].filter(n=>/^\d+$/.test(iconKey(n)||""));
-    const select=el("select","dp-icon-select");
-    for(const n of servers){const option=el("option","",n.getAttribute("aria-label")||n.querySelector("[aria-label]")?.getAttribute("aria-label")||"Server "+iconKey(n));option.value=iconKey(n);select.append(option);}
-    const current=location.pathname.match(/\/channels\/(\d+)/)?.[1];if(current&&servers.some(n=>iconKey(n)===current))select.value=current;
+    const select=el("div","dp-server-picker");
+    const trigger=el("button","dp-native-button dp-server-trigger","Select a server");
+    trigger.type="button";trigger.setAttribute("aria-expanded","false");
+    const list=el("div","dp-server-options");list.hidden=true;
+    const search=el("input","dp-font-search");search.placeholder="Search servers";search.type="search";
+    const options=el("div","dp-server-results");
+    list.append(search,options);select.append(trigger,list);
+    const current=location.pathname.match(/\/channels\/(\d+)/)?.[1];
+    select.value=servers.some(n=>iconKey(n)===current)?current:"";
+    function serverName(n){return n.getAttribute("aria-label")||n.querySelector("[aria-label]")?.getAttribute("aria-label")||n.getAttribute("title")||"Server "+iconKey(n);}
+    function renderServers(){
+      options.replaceChildren();
+      const nodes=[...document.querySelectorAll(iconSelector)].filter(n=>/^\d+$/.test(iconKey(n)||""));
+      for(const n of nodes){
+        const key=iconKey(n),name=serverName(n);
+        if(!name.toLowerCase().includes(search.value.toLowerCase()))continue;
+        const button=el("button","dp-server-option");button.type="button";
+        const icon=el("span","dp-server-thumb"),src=customIcons[key]||n.querySelector("img:not(.dp-custom-icon-overlay)")?.src;
+        if(src){const img=el("img");img.src=src;img.alt="";icon.append(img);}else icon.textContent=name.slice(0,2);
+        button.append(icon,el("span","",name));button.setAttribute("aria-pressed",String(select.value===key));
+        button.onclick=()=>{select.value=key;trigger.textContent=name;list.hidden=true;trigger.setAttribute("aria-expanded","false");select.onchange?.();};
+        options.append(button);
+      }
+      if(!options.children.length)options.append(el("small","","No servers found. Open your server folders to show more."));
+    }
+    const selected=servers.find(n=>iconKey(n)===select.value);if(selected)trigger.textContent=serverName(selected);
+    trigger.onclick=()=>{list.hidden=!list.hidden;trigger.setAttribute("aria-expanded",String(!list.hidden));if(!list.hidden){renderServers();search.focus();}};
+    search.oninput=renderServers;
     function card(label,keyFor,extra) {
       const card=el("div","dp-icon-card"), preview=el("div","dp-icon-sample"), actions=el("div","dp-icon-actions");
       const change=el("button","dp-native-button","Change"),reset=el("button","dp-native-button","Reset"),file=el("input");
       change.type=reset.type="button";file.type="file";file.accept="image/png,image/jpeg,image/webp";file.hidden=true;
       const status=el("small","dp-icon-status");
-      function refresh(){const key=keyFor();preview.replaceChildren();const original=servers.find(n=>iconKey(n)===key)?.querySelector("img:not(.dp-custom-icon-overlay)")?.src;const src=customIcons[key]||original;if(src){const img=el("img");img.src=src;img.alt="";preview.append(img);}else preview.textContent=label==="Home Icon"?"⌂":"#";change.disabled=!key;reset.disabled=!customIcons[key];}
+      function refresh(){const key=keyFor();preview.replaceChildren();const original=[...document.querySelectorAll(iconSelector)].find(n=>iconKey(n)===key)?.querySelector("img:not(.dp-custom-icon-overlay)")?.src;const src=customIcons[key]||original;if(src){const img=el("img");img.src=src;img.alt="";preview.append(img);}else preview.textContent=label==="Home Icon"?"⌂":"#";change.disabled=!key;reset.disabled=!customIcons[key];}
       change.onclick=()=>file.click();
       reset.onclick=async()=>{try{await storeIcon(keyFor(),"");refresh();}catch(e){status.textContent=e.message;}};
-      file.onchange=async()=>{const f=file.files[0];file.value="";if(!f)return;try{if(f.size>8*1024*1024||!["image/png","image/jpeg","image/webp"].includes(f.type))throw Error("Choose a PNG, JPEG or WebP under 8 MB.");const bitmap=await createImageBitmap(f);editIcon(keyFor(),bitmap,refresh);}catch(e){status.textContent=e.message;}};
+      file.onchange=async()=>{const f=file.files[0];file.value="";if(!f)return;try{if(f.size>8*1024*1024||!["image/png","image/jpeg","image/webp"].includes(f.type))throw Error("Choose a PNG, JPEG or WebP under 8 MB.");const key=keyFor();if(!key)throw Error("Select a server first.");const bitmap=await createImageBitmap(f);editIcon(key,bitmap,refresh);}catch(e){status.textContent=e.message;}};
       card.append(el("strong","",label));if(extra){card.append(extra);extra.onchange=refresh;}card.append(preview,actions,file,status);actions.append(change,reset);refresh();return card;
     }
     grid.append(card("Home Icon",()=>"home"),card("Server Icon",()=>select.value,select));section.append(grid);
