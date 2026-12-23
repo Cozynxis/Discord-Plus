@@ -709,6 +709,8 @@
     apply.type=reset.type="button";notice.setAttribute("role","status");
     const ns="http://www.w3.org/2000/svg";
     function svgNode(tag,attrs){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;}
+    let active=null;
+    function closePicker(){if(active){active.hidePopover();active=null;}}
     for(const key of Object.keys(statusDefaults)){
       const card=el("div","dp-status-card"),svg=svgNode("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});
       const maskId="dp-status-preview-"+key;
@@ -717,21 +719,25 @@
       if(key==="dnd")mask.append(svgNode("rect",{x:5,y:10,width:14,height:4,rx:2,fill:"black"}));
       if(key==="offline")mask.append(svgNode("circle",{cx:12,cy:12,r:5,fill:"black"}));
       const shape=svgNode("circle",{cx:12,cy:12,r:11,fill:draft[key],mask:"url(#"+maskId+")"});svg.append(mask,shape);
-      const wheel=el("div","dp-status-wheel"),dot=el("span","dp-status-dot"),brightness=el("input"),hex=el("input","dp-hex");
-      wheel.append(dot);brightness.type="range";brightness.min=0;brightness.max=100;brightness.setAttribute("aria-label",statusLabels[key]+" brightness");
+      const trigger=el("button","dp-status-trigger"),sw=el("span","dp-swatch"),value=el("span"),chevron=el("span","","▾");
+      trigger.type="button";trigger.append(sw,value,chevron);trigger.setAttribute("aria-expanded","false");
+      const picker=el("div","dp-picker dp-status-popover");picker.setAttribute("popover","auto");
+      const sv=el("div","dp-sv"),dot=el("span","dp-picker-dot"),hue=el("div","dp-hue"),hd=el("span","dp-hue-dot"),hex=el("input","dp-hex");
+      sv.append(dot);hue.append(hd);picker.append(sv,hue,hex);
       hex.maxLength=7;hex.setAttribute("aria-label",statusLabels[key]+" HEX color");
+      trigger.onclick=()=>{if(picker.matches(":popover-open")){closePicker();return;}closePicker();const rect=trigger.getBoundingClientRect();picker.style.left=Math.max(8,Math.min(rect.left,innerWidth-240))+"px";picker.style.top=Math.max(8,Math.min(rect.bottom+8,innerHeight-245))+"px";picker.showPopover();active=picker;};
+      picker.addEventListener("toggle",()=>{const open=picker.matches(":popover-open");trigger.setAttribute("aria-expanded",String(open));if(!open&&active===picker)active=null;});
       let H=0,S=0,V=1;
       function read(color){const [r,g,b]=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;V=max;S=max?d/max:0;H=d?60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4):0;}
-      function draw(){const f=n=>{const k=(n+H/60)%6;return Math.round(255*(V-V*S*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,"0");};draft[key]="#"+f(5)+f(3)+f(1);shape.setAttribute("fill",draft[key]);hex.value=draft[key];brightness.value=Math.round(V*100);const a=H*Math.PI/180;dot.style.left=50+Math.sin(a)*S*50+"%";dot.style.top=50-Math.cos(a)*S*50+"%";dot.style.background=draft[key];}
-      function move(e){const r=wheel.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);S=Math.min(1,Math.hypot(x,y));H=(Math.atan2(x,-y)*180/Math.PI+360)%360;draw();notice.textContent="Unsaved changes";}
-      wheel.onpointerdown=e=>{wheel.setPointerCapture(e.pointerId);move(e);};wheel.onpointermove=e=>{if(wheel.hasPointerCapture(e.pointerId))move(e);};
-      brightness.oninput=()=>{V=Number(brightness.value)/100;draw();notice.textContent="Unsaved changes";};
+      function draw(){const f=n=>{const k=(n+H/60)%6;return Math.round(255*(V-V*S*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,"0");};draft[key]="#"+f(5)+f(3)+f(1);shape.setAttribute("fill",draft[key]);hex.value=draft[key];sv.style.backgroundColor="hsl("+H+" 100% 50%)";dot.style.left=S*100+"%";dot.style.top=(1-V)*100+"%";hd.style.left=H/360*100+"%";sw.style.background=draft[key];value.textContent=draft[key].toUpperCase();}
+      function drag(node,update){const move=e=>{const r=node.getBoundingClientRect();const clamp=v=>Math.max(0,Math.min(1,v));update(clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height));draw();notice.textContent="Unsaved changes";};node.onpointerdown=e=>{node.setPointerCapture(e.pointerId);move(e);};node.onpointermove=e=>{if(node.hasPointerCapture(e.pointerId))move(e);};}
+      drag(sv,(x,y)=>{S=x;V=1-y;});drag(hue,x=>{H=x*360;});
       hex.onchange=()=>{if(validColor(hex.value)){read(hex.value);notice.textContent="Unsaved changes";}draw();};
       card.addEventListener("dp-status-reset",()=>{read(statusDefaults[key]);draw();});
-      read(draft[key]);draw();card.append(svg,el("strong","",statusLabels[key]),wheel,brightness,hex);grid.append(card);
+      read(draft[key]);draw();card.append(svg,el("strong","",statusLabels[key]),trigger,picker);grid.append(card);
     }
-    apply.onclick=async()=>{apply.disabled=true;try{await chrome.storage.local.set({dpStatusColors:{...draft}});statusColors={...draft};applyStatusColors();notice.textContent="Custom status colors active.";}catch{notice.textContent="Could not save colors.";}finally{apply.disabled=false;}};
-    reset.onclick=async()=>{try{await chrome.storage.local.remove("dpStatusColors");statusColors={};applyStatusColors();for(const card of grid.children)card.dispatchEvent(new Event("dp-status-reset"));notice.textContent="Original colors restored.";}catch{notice.textContent="Could not reset colors.";}};
+    apply.onclick=async()=>{closePicker();apply.disabled=true;try{await chrome.storage.local.set({dpStatusColors:{...draft}});statusColors={...draft};applyStatusColors();notice.textContent="Custom status colors active.";}catch{notice.textContent="Could not save colors.";}finally{apply.disabled=false;}};
+    reset.onclick=async()=>{closePicker();try{await chrome.storage.local.remove("dpStatusColors");statusColors={};applyStatusColors();for(const card of grid.children)card.dispatchEvent(new Event("dp-status-reset"));notice.textContent="Original colors restored.";}catch{notice.textContent="Could not reset colors.";}};
     actions.append(reset,apply);section.append(grid,actions,notice);
   }
   function createBrandLogo() {
