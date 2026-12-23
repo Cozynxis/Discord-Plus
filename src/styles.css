@@ -74,9 +74,6 @@
 .dp-brand-logo{display:block;width:96px;height:96px;object-fit:contain;margin:0 auto 22px;filter:drop-shadow(0 0 14px #a855f788)}
 
 /* Personalization */
-.dp-native-collapsed>li:not(#dp-sidebar-entry)>ul,.dp-native-collapsed>li:not(#dp-sidebar-entry)>[role="group"],.dp-native-collapsed>li:not(#dp-sidebar-entry)>[class*="subNav"],.dp-native-collapsed>li:not(#dp-sidebar-entry)>[class*="subnav"]{display:none!important}
-.dp-native-collapsed>li:not(#dp-sidebar-entry) [class*="selected"],.dp-native-collapsed>li:not(#dp-sidebar-entry) [class*="active"],.dp-native-collapsed>li:not(#dp-sidebar-entry) [aria-current="page"]{background:transparent!important;box-shadow:none!important}
-.dp-native-collapsed>li:not(#dp-sidebar-entry) [class*="selected"]::before{display:none!important}
 .dp-custom-theme :is(.theme-dark,.theme-light,body,#app-mount){--background-primary:var(--dp-bg);--background-secondary:var(--dp-bg2);--background-secondary-alt:var(--dp-bg2);--background-tertiary:var(--dp-bg3);--background-base-lowest:var(--dp-bg3);--background-base-lower:var(--dp-bg2);--background-base-low:var(--dp-bg);--background-surface-high:var(--dp-bg3);--background-surface-higher:var(--dp-bg3);--bg-base-primary:var(--dp-bg);--bg-base-secondary:var(--dp-bg2);--bg-base-tertiary:var(--dp-bg3);--chat-background:var(--dp-bg);--background-floating:var(--dp-bg3);--text-default:#f2f3f5;--text-normal:#f2f3f5;--text-muted:#b5bac1}
 .dp-custom-accent :is(.theme-dark,.theme-light,body,#app-mount){--brand-500:var(--dp-user-accent);--brand-560:color-mix(in srgb,var(--dp-user-accent),black 12%);--control-brand-background:var(--dp-user-accent);--control-brand-background-default:var(--dp-user-accent);--button-filled-brand-background:var(--dp-user-accent);--text-brand:var(--dp-user-accent)}
 .dp-custom-font :is(.theme-dark,.theme-light,body,#app-mount){--font-primary:var(--dp-user-font);--font-display:var(--dp-user-font);font-family:var(--dp-user-font)}
@@ -544,3 +541,6 @@ a[href="/channels/@me"] :has(> .dp-custom-icon-overlay){position:relative!import
 .dp-new-tag:hover{box-shadow:0 2px 13px #9254ef65;transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){.dp-new-tag{transition:none}.dp-new-tag:hover{transform:none}}
 
+
+/* Hide only explicitly identified nested branches, never whole sidebar groups. */
+.dp-native-branch-hidden{display:none!important}

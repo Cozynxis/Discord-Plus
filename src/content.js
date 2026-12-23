@@ -90,7 +90,21 @@
     const title = header && [...header.querySelectorAll("h1,h2,h3,span,div")].find(n => n.children.length === 0 && n.textContent.trim());
     if (title) { previousPanel.title = title; previousPanel.titleText = title.textContent; title.textContent = "Discord+ Settings"; }
     dialog?.classList.add("dp-page-active");
-    findSidebar()?.classList.add("dp-native-collapsed");
+    // Only collapse verified nested lists belonging to individual native settings rows.
+    const nav=findAccount()?.item.closest("nav")||findSidebar();
+    if(nav){
+      for(const row of nav.querySelectorAll('[data-list-item-id^="settings-sidebar___"]')){
+        if(row.closest("#dp-sidebar-entry"))continue;
+        const li=row.closest("li");
+        if(!li||li.contains(document.getElementById("dp-sidebar-entry")))continue;
+        for(const child of li.children){
+          if(child===row||child.contains(row)||child.querySelector("#dp-sidebar-entry"))continue;
+          if(!child.matches('ul,[role="group"],[class*="subNav"],[class*="subnav"]'))continue;
+          if(!child.querySelector('[data-list-item-id^="settings-sidebar___"]'))continue;
+          child.classList.add("dp-native-branch-hidden");
+        }
+      }
+    }
 
     renderPanel();
     selectTab(true);
@@ -103,6 +117,7 @@
       previousPanel.target.closest('[role="dialog"]')?.classList.remove("dp-page-active","dp-collapse-all-native");
       previousPanel = null;
     }
+    document.querySelectorAll(".dp-native-branch-hidden").forEach(node=>node.classList.remove("dp-native-branch-hidden"));
     sidebarNode?.classList.remove("dp-native-collapsed");
     activeTab = false;
     selectTab(false);

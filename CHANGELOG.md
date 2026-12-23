@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Replaced broad native sidebar collapse selectors with individually verified nested settings branches to preserve navigation when switching from Appearance and other settings.
 - Fixed missing settings navigation when opening release notes from the update notification by removing the overly broad sidebar collapse rule.
 - Collapse native settings submenus across all sidebar categories while Discord+ settings are open.
 - Polished NEW feature badges, added a badge to Custom Icons, and restored green active status color feedback.
