@@ -1,13 +1,20 @@
+import {db} from "./supabase.js";
 const $ = selector => document.querySelector(selector);
-$("#prepare").onclick = () => {
-  const reason = $('input[name="reason"]:checked')?.value || "";
+let submitted = false;
+$("#prepare").onclick = async () => {
+  if (submitted) return;
+  const reason = $('input[name="reason"]:checked')?.value || "Not specified";
   const feedback = $("#feedback").value.trim();
-  if (!reason && !feedback) { $("#feedback-status").textContent = "Choose a reason or enter feedback first, or skip."; return; }
-  $("#draft").value = ["Discord+ uninstall feedback", reason && "Reason: "+reason, feedback].filter(Boolean).join("\n\n");
-  $("#feedback-next").hidden = false;
-  $("#feedback-status").textContent = "Your draft is ready. Nothing has been submitted.";
-};
-$("#copy").onclick = async () => {
-  try { await navigator.clipboard.writeText($("#draft").value); $("#feedback-status").textContent = "Feedback copied."; }
-  catch { $("#draft").select(); $("#feedback-status").textContent = "Select and copy the draft manually."; }
+  if (reason === "Not specified" && !feedback) { $("#feedback-status").textContent = "Choose a reason or enter feedback first, or skip."; return; }
+  $("#prepare").disabled = true;
+  try {
+    const {error} = await db.from("uninstall_feedback").insert({reason,feedback});
+    if (error) throw error;
+    submitted = true;
+    $("#feedback-status").textContent = "Thank you. Your feedback has been submitted privately.";
+    $("#prepare").textContent = "Submitted";
+    $("#reasons").disabled = true;
+    $("#feedback").disabled = true;
+  } catch { $("#feedback-status").textContent = "Could not submit feedback. Please try again."; }
+  finally { $("#prepare").disabled = submitted; }
 };

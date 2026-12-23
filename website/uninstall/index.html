@@ -19,7 +19,7 @@
     </div>
     <div class="uninstall-card">
       <h2>Want to share feedback?</h2>
-      <p>Feedback is completely optional. Choose a reason to find a relevant resource or prepare a report.</p>
+      <p>Feedback is completely optional. Your reason and optional feedback will be stored privately for the project administrators.</p>
       <fieldset id="reasons">
         <legend>Why did you uninstall Discord+?</legend>
         <label><input type="radio" name="reason" value="A bug or technical issue"> A bug or technical issue</label>
@@ -30,8 +30,8 @@
       </fieldset>
       <label for="feedback">Additional feedback (optional)</label>
       <textarea id="feedback" maxlength="1500" rows="4" placeholder="What could be improved? Please avoid private information."></textarea>
-      <div class="uninstall-actions"><button class="button primary" id="prepare" type="button">Prepare feedback</button><a class="button" href="../">Skip</a></div>
-      <p id="feedback-status" role="status">Nothing is sent automatically.</p>
+      <div class="uninstall-actions"><button class="button primary" id="prepare" type="button">Submit feedback</button><a class="button" href="../">Skip</a></div>
+      <p id="feedback-status" role="status">Nothing is sent until you submit.</p>
       <div id="feedback-next" hidden><textarea id="draft" readonly rows="5" aria-label="Prepared feedback"></textarea><div class="uninstall-actions"><button class="button" id="copy" type="button">Copy feedback</button><a class="button" href="../support/">Open private support</a><a class="button" href="https://github.com/Cozynxis/Discord-Plus/issues/new">Open GitHub issue</a></div><p>Paste your feedback into the channel you choose. GitHub issues are public.</p></div>
     </div>
     <div class="uninstall-links">
@@ -41,6 +41,6 @@
     </div>
   </main>
   <footer class="wrap"><span>Discord+ · Independent project</span><a href="../privacy/">Privacy</a><a href="../license/">License</a></footer>
-  <script src="../uninstall.js" defer></script>
+  <script type="module" src="../uninstall.js"></script>
 </body>
 </html>
