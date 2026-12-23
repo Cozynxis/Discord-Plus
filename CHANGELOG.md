@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Added custom presence colors with four status previews, individual color wheels, brightness, HEX input, Apply and Reset.
 - Fixed build validation for content scripts without CSS files.
 - Resolve server names from matching rendered guild data instead of tooltip descriptions; refresh the picker when names arrive.
 - Hide original icon artwork while customized, add drag and wheel crop controls, and improve server name lookup.

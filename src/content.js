@@ -515,6 +515,9 @@
     backgroundGroup.querySelector("h3").append(el("span","dp-new-tag","NEW"));
     wallpaperSettings(backgroundGroup);
     iconSettings(group("Custom Icons","Personalize your Home icon and individual server icons."));
+    const statusGroup=group("Custom Status Colors","Customize the colors of Discord’s four presence indicators.");
+    statusGroup.querySelector("h3").append(el("span","dp-new-tag","NEW"));
+    statusColorSettings(statusGroup);
     const a=group("Accent Color","Personalize buttons and highlights with your own color.");
     const picker=el("div","dp-picker");const sv=el("div","dp-sv");const dot=el("span","dp-picker-dot");sv.append(dot);const hue=el("div","dp-hue");const hd=el("span","dp-hue-dot");hue.append(hd);
     const row=el("div","dp-picker-row");const hex=el("input","dp-hex");hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label","HEX color");const sw=el("span","dp-swatch");const reset=el("button","dp-native-button","Reset to Original");reset.type="button";row.append(sw,hex,reset);
@@ -680,6 +683,56 @@
     const cancel=el("button","dp-native-button","Cancel"),save=el("button","dp-native-button dp-wallpaper-apply","Save icon"),status=el("small","dp-icon-status");
     cancel.type=save.type="button";cancel.onclick=()=>dialog.close();save.onclick=async()=>{save.disabled=true;try{await storeIcon(key,canvas.toDataURL("image/png"));onSaved();dialog.close();}catch(e){status.textContent=e.message;save.disabled=false;}};
     actions.append(cancel,save);dialog.append(el("h2","","Preview icon"),el("p","","Drag to reposition. Scroll to zoom."),canvas,controls,status,actions);document.body.append(dialog);dialog.addEventListener("close",()=>{bitmap.close();dialog.remove();},{once:true});dialog.addEventListener("click",e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});draw();dialog.showModal();
+  }
+
+  const statusDefaults={online:"#23a55a",idle:"#f0b232",dnd:"#f23f43",offline:"#80848e"};
+  const statusLabels={online:"Online",idle:"Idle",dnd:"Do Not Disturb",offline:"Offline"};
+  let statusColors={};
+  function applyStatusColors(){
+    let style=document.getElementById("dp-status-colors");
+    if(!style){style=el("style");style.id="dp-status-colors";document.head.append(style);}
+    style.textContent=Object.entries(statusColors).filter(([key,color])=>key in statusDefaults&&validColor(color)).map(([key,color])=>{
+      const names=key==="offline"?["offline","invisible"]:[key];
+      const selectors=names.flatMap(name=>[
+        'rect[mask*="status-'+name+'"]','circle[mask*="status-'+name+'"]',
+        '[class*="status_"] rect[fill="var(--status-'+name+')"]',
+        'svg[class*="status_"] [fill="var(--status-'+name+')"]'
+      ]);
+      return ':root:root{--status-'+key+':'+color+'!important;--status-'+key+'-color:'+color+'!important;'+(key==="offline"?'--status-invisible:'+color+'!important;':'')+'}'+selectors.join(",")+'{fill:'+color+'!important}';
+    }).join("\n");
+  }
+  chrome.storage.local.get("dpStatusColors",d=>{statusColors=d.dpStatusColors||{};applyStatusColors();});
+  chrome.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes.dpStatusColors){statusColors=changes.dpStatusColors.newValue||{};applyStatusColors();}});
+  function statusColorSettings(section){
+    const draft={...statusDefaults,...statusColors},grid=el("div","dp-status-grid"),actions=el("div","dp-status-actions"),notice=el("small","dp-status-notice");
+    const apply=el("button","dp-native-button dp-wallpaper-apply","Apply colors"),reset=el("button","dp-native-button","Reset to Original");
+    apply.type=reset.type="button";notice.setAttribute("role","status");
+    const ns="http://www.w3.org/2000/svg";
+    function svgNode(tag,attrs){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;}
+    for(const key of Object.keys(statusDefaults)){
+      const card=el("div","dp-status-card"),svg=svgNode("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});
+      const maskId="dp-status-preview-"+key;
+      const mask=svgNode("mask",{id:maskId});mask.append(svgNode("rect",{width:24,height:24,fill:"white"}));
+      if(key==="idle")mask.append(svgNode("circle",{cx:7,cy:6,r:8,fill:"black"}));
+      if(key==="dnd")mask.append(svgNode("rect",{x:5,y:10,width:14,height:4,rx:2,fill:"black"}));
+      if(key==="offline")mask.append(svgNode("circle",{cx:12,cy:12,r:5,fill:"black"}));
+      const shape=svgNode("circle",{cx:12,cy:12,r:11,fill:draft[key],mask:"url(#"+maskId+")"});svg.append(mask,shape);
+      const wheel=el("div","dp-status-wheel"),dot=el("span","dp-status-dot"),brightness=el("input"),hex=el("input","dp-hex");
+      wheel.append(dot);brightness.type="range";brightness.min=0;brightness.max=100;brightness.setAttribute("aria-label",statusLabels[key]+" brightness");
+      hex.maxLength=7;hex.setAttribute("aria-label",statusLabels[key]+" HEX color");
+      let H=0,S=0,V=1;
+      function read(color){const [r,g,b]=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;V=max;S=max?d/max:0;H=d?60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4):0;}
+      function draw(){const f=n=>{const k=(n+H/60)%6;return Math.round(255*(V-V*S*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,"0");};draft[key]="#"+f(5)+f(3)+f(1);shape.setAttribute("fill",draft[key]);hex.value=draft[key];brightness.value=Math.round(V*100);const a=H*Math.PI/180;dot.style.left=50+Math.sin(a)*S*50+"%";dot.style.top=50-Math.cos(a)*S*50+"%";dot.style.background=draft[key];}
+      function move(e){const r=wheel.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);S=Math.min(1,Math.hypot(x,y));H=(Math.atan2(x,-y)*180/Math.PI+360)%360;draw();notice.textContent="Unsaved changes";}
+      wheel.onpointerdown=e=>{wheel.setPointerCapture(e.pointerId);move(e);};wheel.onpointermove=e=>{if(wheel.hasPointerCapture(e.pointerId))move(e);};
+      brightness.oninput=()=>{V=Number(brightness.value)/100;draw();notice.textContent="Unsaved changes";};
+      hex.onchange=()=>{if(validColor(hex.value)){read(hex.value);notice.textContent="Unsaved changes";}draw();};
+      card.addEventListener("dp-status-reset",()=>{read(statusDefaults[key]);draw();});
+      read(draft[key]);draw();card.append(svg,el("strong","",statusLabels[key]),wheel,brightness,hex);grid.append(card);
+    }
+    apply.onclick=async()=>{apply.disabled=true;try{await chrome.storage.local.set({dpStatusColors:{...draft}});statusColors={...draft};applyStatusColors();notice.textContent="Custom status colors active.";}catch{notice.textContent="Could not save colors.";}finally{apply.disabled=false;}};
+    reset.onclick=async()=>{try{await chrome.storage.local.remove("dpStatusColors");statusColors={};applyStatusColors();for(const card of grid.children)card.dispatchEvent(new Event("dp-status-reset"));notice.textContent="Original colors restored.";}catch{notice.textContent="Could not reset colors.";}};
+    actions.append(reset,apply);section.append(grid,actions,notice);
   }
   function createBrandLogo() {
     const img = el("img", "dp-brand-logo");
