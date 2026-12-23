@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Collapse native settings submenus across all sidebar categories while Discord+ settings are open.
 - Polished NEW feature badges, added a badge to Custom Icons, and restored green active status color feedback.
 - Improved settings contrast and native theme compatibility across Light, Ash, Dark and Onyx, including popovers and dialogs.
 - Replaced inline status color wheels with compact animated popovers using the existing Discord+ color picker styling.

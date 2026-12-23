@@ -91,6 +91,7 @@
     if (title) { previousPanel.title = title; previousPanel.titleText = title.textContent; title.textContent = "Discord+ Settings"; }
     dialog?.classList.add("dp-page-active");
     findSidebar()?.classList.add("dp-native-collapsed");
+    dialog?.classList.add("dp-collapse-all-native");
     renderPanel();
     selectTab(true);
   }
@@ -99,7 +100,7 @@
     if (previousPanel) {
       for (const {node,hidden,display} of previousPanel.children) { node.hidden=hidden; node.style.display=display; }
       if (previousPanel.title?.isConnected) previousPanel.title.textContent = previousPanel.titleText;
-      previousPanel.target.closest('[role="dialog"]')?.classList.remove("dp-page-active");
+      previousPanel.target.closest('[role="dialog"]')?.classList.remove("dp-page-active","dp-collapse-all-native");
       previousPanel = null;
     }
     sidebarNode?.classList.remove("dp-native-collapsed");

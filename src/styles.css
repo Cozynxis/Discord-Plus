@@ -543,3 +543,15 @@ a[href="/channels/@me"] :has(> .dp-custom-icon-overlay){position:relative!import
 .dp-new-tag::before{content:"✦";font-size:10px;line-height:1;color:#e9ddff}
 .dp-new-tag:hover{box-shadow:0 2px 13px #9254ef65;transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){.dp-new-tag{transition:none}.dp-new-tag:hover{transform:none}}
+
+/* Collapse every native settings branch, including categories in sibling lists. */
+.dp-collapse-all-native :is(nav,[class*="sidebar_"],[class*="sidebarRegion_"]) :is(li,[role="treeitem"],[role="listitem"]):not(#dp-sidebar-entry):not(#dp-sidebar-entry *) > :is(ul,[role="group"],[class*="subNav"],[class*="subnav"],[class*="subItems"],[class*="children_"]){
+  display:none!important;
+}
+.dp-collapse-all-native :is(nav,[class*="sidebar_"],[class*="sidebarRegion_"]) :is([class*="subNav"],[class*="subnav"],[class*="subItems"]):not(#dp-sidebar-entry *):not(:has(#dp-sidebar-entry)){
+  display:none!important;
+}
+.dp-collapse-all-native :is(nav,[class*="sidebar_"],[class*="sidebarRegion_"]) [data-list-item-id^="settings-sidebar___"]:not(#dp-sidebar-entry *):is([aria-selected="true"],[aria-current="page"],[class*="selected"],[class*="active"]){
+  background:transparent!important;
+  box-shadow:none!important;
+}
