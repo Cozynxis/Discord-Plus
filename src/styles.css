@@ -544,3 +544,13 @@ a[href="/channels/@me"] :has(> .dp-custom-icon-overlay){position:relative!import
 
 /* Hide only explicitly identified nested branches, never whole sidebar groups. */
 .dp-native-branch-hidden{display:none!important}
+
+/* Sounds settings */
+.dp-sound-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:16px 0; border-bottom:1px solid var(--dp-ui-border, #ffffff15); }
+.dp-sound-row:last-child { border-bottom:0; }
+.dp-sound-info { flex:1 1 160px; min-width:0; overflow-wrap:anywhere; }
+.dp-sound-info p { margin:5px 0 0; }
+.dp-sound-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.dp-sound-controls input[type=range] { width:90px; accent-color:var(--brand-500,#5865f2); }
+.dp-sound-toggle { display:flex; align-items:center; gap:6px; }
+.dp-sound-controls button:disabled { opacity:.45; cursor:not-allowed; }

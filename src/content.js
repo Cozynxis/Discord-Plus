@@ -18,7 +18,7 @@
   function currentPalette(){return state.theme==="Custom"?(custom.gradient?gradientPalette():custom.colors.map(tone)):themes[state.theme];}
   let activeTab = false;
   let section = "Overview";
-  const sections = ["Overview","Personalization"];
+  const sections = ["Overview","Personalization","Sounds"];
   let previousPanel = null;
   let sidebarNode = null;
   let debounce = 0;
@@ -194,7 +194,7 @@
     panel.id = "dp-settings-panel";
     const header = el("header", "dp-hero");
     header.append(el("span", "dp-version", "VERSION " + extensionVersion + " · " + extensionVersionName), el("h2", "", section), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
-    if(section==="Personalization") panel.append(header,personalization()); else panel.append(buildOverview());
+    if(section==="Personalization") panel.append(header,personalization()); else if(section==="Sounds") panel.append(header,soundsSettings()); else panel.append(buildOverview());
     const inner = el("div", "dp-inner");
     inner.append(...panel.children);
     panel.append(inner);
@@ -542,6 +542,140 @@
       } catch (error) { status.textContent = error.message || "Could not open image."; }
       finally { upload.disabled = false; }
     };
+  }
+
+
+  // Local sound library. Native Discord audio is not intercepted.
+  const soundKey = "dpSoundLibrary";
+  const soundGroups = [
+    ["Notifications", [["message","Message notification"],["mention","Mention notification"]]],
+    ["Calls", [["incoming","Incoming call"],["outgoing","Outgoing ringtone"],["join","Voice channel join"],["leave","Voice channel leave"]]],
+    ["Interface", [["click","Button click"]]]
+  ];
+  let soundLibrary = {};
+  let soundPreview = null;
+  chrome.storage.local.get(soundKey).then(result => {
+    soundLibrary = result[soundKey] || {};
+  }).catch(console.warn);
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes[soundKey]) {
+      soundLibrary = changes[soundKey].newValue || {};
+    }
+  });
+  async function saveSound(id, value) {
+    const result = await chrome.storage.local.get(soundKey);
+    const next = {...(result[soundKey] || {})};
+    if (value) next[id] = value;
+    else delete next[id];
+    await chrome.storage.local.set({[soundKey]:next});
+    soundLibrary = next;
+  }
+  document.addEventListener("click", event => {
+    if (!event.isTrusted || !(event.target instanceof Element)) return;
+    if (event.target.closest("#dp-settings-panel, #dp-sidebar-entry")) return;
+    if (!event.target.closest("button, [role=button]")) return;
+    const item = soundLibrary.click;
+    if (!item?.enabled || !item.data) return;
+    const audio = new Audio(item.data);
+    audio.volume = (item.volume ?? 50) / 100;
+    audio.play().catch(() => {});
+  });
+  function soundsSettings() {
+    const wrap = el("div", "dp-personal dp-sounds");
+    const note = el("p", "dp-description", "Your audio stays on this device. Notification and call sounds are preview-only for now; interface clicks can already be enabled.");
+    wrap.append(note);
+    for (const [title, entries] of soundGroups) {
+      const group = el("section", "dp-section");
+      group.append(el("h3", "", title));
+      for (const [id, label] of entries) {
+        const row = el("div", "dp-sound-row");
+        const info = el("div", "dp-sound-info");
+        const name = el("strong", "", label);
+        const status = el("p", "dp-description", "Default sound");
+        info.append(name, status);
+        const controls = el("div", "dp-sound-controls");
+        const file = el("input");
+        file.type = "file";
+        file.accept = "audio/*,.mp3,.ogg,.wav";
+        file.hidden = true;
+        const upload = el("button", "dp-native-button", "Upload");
+        const play = el("button", "dp-native-button", "Preview");
+        const reset = el("button", "dp-native-button", "Reset");
+        const volume = el("input");
+        volume.type = "range";
+        volume.min = "0";
+        volume.max = "100";
+        volume.setAttribute("aria-label", label + " volume");
+        const toggle = el("input");
+        toggle.type = "checkbox";
+        const toggleLabel = el("label", "dp-sound-toggle", "Enable");
+        toggleLabel.prepend(toggle);
+        function refresh() {
+          const item = soundLibrary[id];
+          status.textContent = item?.name || "Default sound";
+          play.disabled = reset.disabled = volume.disabled = !item;
+          volume.value = String(item?.volume ?? 50);
+          toggle.checked = Boolean(item?.enabled);
+          toggle.disabled = !item;
+        }
+        async function change(value) {
+          try { await saveSound(id, value); refresh(); }
+          catch { refresh(); status.textContent = "Could not save. Storage may be full."; }
+        }
+        upload.onclick = () => file.click();
+        file.onchange = async () => {
+          const selected = file.files?.[0];
+          file.value = "";
+          if (!selected) return;
+          if (selected.size > 750000) {
+            status.textContent = "Choose an audio file smaller than 750 KB.";
+            return;
+          }
+          upload.disabled = true;
+          try {
+            const data = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = reject;
+              reader.readAsDataURL(selected);
+            });
+            const context = new AudioContext();
+            try {
+              const decoded = await context.decodeAudioData(await selected.arrayBuffer());
+              if (decoded.duration > 30) throw new Error("Maximum duration: 30 seconds.");
+            } finally { await context.close(); }
+            await change({name:selected.name,data,volume:50,enabled:false});
+          } catch (error) {
+            status.textContent = error.message || "Unsupported audio file.";
+          } finally { upload.disabled = false; }
+        };
+        play.onclick = () => {
+          soundPreview?.pause();
+          const item = soundLibrary[id];
+          if (!item) return;
+          soundPreview = new Audio(item.data);
+          soundPreview.volume = Number(volume.value) / 100;
+          soundPreview.play().catch(() => { status.textContent = "Could not play audio."; });
+        };
+        reset.onclick = () => { soundPreview?.pause(); change(null); };
+        volume.onchange = () => {
+          if (soundLibrary[id]) change({...soundLibrary[id],volume:Number(volume.value)});
+        };
+        toggle.onchange = () => {
+          if (soundLibrary[id]) change({...soundLibrary[id],enabled:toggle.checked});
+        };
+        controls.append(file, upload, play, reset, volume);
+        if (id === "click") controls.append(toggleLabel);
+        row.append(info, controls);
+        group.append(row);
+        refresh();
+      }
+      wrap.append(group);
+    }
+    chrome.storage.local.get(soundKey).then(result => {
+      soundLibrary = result[soundKey] || {};
+    }).catch(console.warn);
+    return wrap;
   }
 
   function personalization(){

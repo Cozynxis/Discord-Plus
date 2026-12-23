@@ -4,6 +4,8 @@ All notable changes to Discord+ are documented here.
 
 ## [Unreleased]
 
+- Added Sounds settings with local audio uploads, previews, volume controls, reset and optional interface click sounds. Native notification and call replacement is not yet implemented.
+
 - Refreshed public README and homepage for Beta V2.0, simplified installation information and highlighted new personalization features.
 
 ## [Beta V2.0] — 2026-12-23
