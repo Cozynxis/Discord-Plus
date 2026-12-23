@@ -4,6 +4,11 @@ All notable changes to Discord+ are documented here.
 
 ## [Unreleased]
 
+## [Beta V2.0] — 2026-12-23
+
+Internal extension version: 0.1.33.
+
+
 ### Project
 - Updated the in-extension release notes with all new personalization features, improvements and fixes for the upcoming publication.
 - Replaced broad native sidebar collapse selectors with individually verified nested settings branches to preserve navigation when switching from Appearance and other settings.

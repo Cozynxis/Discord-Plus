@@ -10,6 +10,16 @@ on:
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      version_name:
+        description: 'Optional display version name (blank = manifest version_name)'
+        type: string
+        required: false
+        default: ''
+      version:
+        description: 'Optional numeric version (blank = manifest version)'
+        type: string
+        required: false
+        default: ''
       create_release:
         description: '📦 Build Extension & Create GitHub Release'
         type: boolean
@@ -32,7 +42,11 @@ jobs:
           node-version: '24'
       - name: Validate and package Chrome extension
         id: package
+        env:
+          VERSION_OVERRIDE: ${{ inputs.version }}
+          VERSION_NAME_OVERRIDE: ${{ inputs.version_name }}
         run: |
+          node -e 'const fs=require("fs"),m=require("./manifest.json"); if(process.env.VERSION_OVERRIDE) m.version=process.env.VERSION_OVERRIDE; if(process.env.VERSION_NAME_OVERRIDE) m.version_name=process.env.VERSION_NAME_OVERRIDE; const parts=m.version.split("."); if(parts.length>4 || parts.some(p=>! /^(0|[1-9][0-9]*)$/.test(p)||Number(p)>65535)||parts.every(p=>Number(p)===0)) throw Error("Invalid Chrome version"); fs.writeFileSync("manifest.json",JSON.stringify(m,null,2)+"\n")'
           node --check src/content.js
           node -e 'const m=require("./manifest.json"); if(m.manifest_version!==3) throw Error("Invalid manifest"); for(const s of m.content_scripts) for(const p of [...(s.js ?? []),...(s.css ?? [])]) require("fs").accessSync(p)'
           echo "version=$(node -p 'require("./manifest.json").version')" >> "$GITHUB_OUTPUT"

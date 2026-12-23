@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Discord+",
   "description": "Extra customization and quality-of-life features for Discord Web.",
-  "version": "0.1.32",
+  "version": "0.1.33",
   "minimum_chrome_version": "111",
   "permissions": [
     "storage"
@@ -63,5 +63,5 @@
     "page": "src/welcome.html",
     "open_in_tab": false
   },
-  "version_name": "BetaV1.0"
+  "version_name": "Beta V2.0"
 }

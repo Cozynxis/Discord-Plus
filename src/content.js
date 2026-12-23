@@ -4,6 +4,7 @@
   if (window.__discordPlusLoaded) return;
   window.__discordPlusLoaded = true;
   const extensionVersion = chrome.runtime.getManifest().version;
+  const extensionVersionName = chrome.runtime.getManifest().version_name || "Beta";
   const defaults = {theme:"Default",accent:"",font:"Default"};
   const names = {};
   const state = { ...defaults };
@@ -135,7 +136,7 @@
     {
       version:extensionVersion,
       name:"Personalization Expanded",
-      stage:"BETA",
+      stage:extensionVersionName,
       description:"More ways to make Discord yours, with new customization tools and a smoother settings experience.",
       groups:[
         {title:"New features",items:[
@@ -160,7 +161,7 @@
         ]}
       ]
     },
-    {version:"0.1.31",name:"Personalization Beta",stage:"BETA",description:"The first public test of Discord+. Make Discord Web feel like your own.",groups:[
+    {version:"0.1.32",name:"Personalization Beta",stage:"Beta V1.0",description:"The first public test of Discord+. Make Discord Web feel like your own.",groups:[
       {title:"Personalization",items:["Choose from built-in themes or create your own Solid and Gradient themes.","Fine-tune theme brightness and gradient direction.","Customize accent colors and fonts with integrated Discord-style controls."]},
       {title:"Discord+ experience",items:["Integrated settings with automatic saving.","A welcome screen and a dedicated overview with release notes."]}
     ]}
@@ -170,7 +171,7 @@
     const logo=el("img","dp-overview-logo");logo.src=chrome.runtime.getURL("assets/icons/icon-128.png");logo.alt="Discord+ logo";
     const author=el("a","dp-overview-author","Made by Cozynxis");author.href="https://github.com/Cozynxis";author.target="_blank";author.rel="noopener noreferrer";
     const link=el("a","dp-overview-link","View GitHub profile ↗");link.href=author.href;link.target="_blank";link.rel="noopener noreferrer";
-    hero.append(logo,el("h1","","Discord+"),author,link,el("p","","Make Discord Web your own with personalized themes, colors and fonts. Your changes are saved automatically and applied locally."),el("span","dp-overview-version","v"+extensionVersion+" · Beta"),el("small","dp-overview-note","An independent community extension. Not affiliated with Discord."));
+    hero.append(logo,el("h1","","Discord+"),author,link,el("p","","Make Discord Web your own with personalized themes, colors and fonts. Your changes are saved automatically and applied locally."),el("span","dp-overview-version","v"+extensionVersion+" · "+extensionVersionName),el("small","dp-overview-note","An independent community extension. Not affiliated with Discord."));
     const ideas=el("div","dp-community-callout");
     ideas.append(el("strong","","Got your own ideas?"),el("span","","Help shape Discord+ by sharing your suggestions."));
     const website=el("a","dp-overview-link","Discord+ Website ↗");
@@ -192,7 +193,7 @@
     const panel = el("section", "dp-panel");
     panel.id = "dp-settings-panel";
     const header = el("header", "dp-hero");
-    header.append(el("span", "dp-version", "VERSION " + extensionVersion), el("h2", "", section), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
+    header.append(el("span", "dp-version", "VERSION " + extensionVersion + " · " + extensionVersionName), el("h2", "", section), el("p", "", "Customize your Discord Web experience. Changes are saved automatically."));
     if(section==="Personalization") panel.append(header,personalization()); else panel.append(buildOverview());
     const inner = el("div", "dp-inner");
     inner.append(...panel.children);
