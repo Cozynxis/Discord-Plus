@@ -4,6 +4,8 @@ All notable changes to Discord+ are documented here.
 
 ## [Unreleased]
 
+- Refreshed public README and homepage for Beta V2.0, simplified installation information and highlighted new personalization features.
+
 ## [Beta V2.0] — 2026-12-23
 
 Internal extension version: 0.1.33.

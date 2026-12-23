@@ -8,7 +8,7 @@
 
 ![Chrome](https://img.shields.io/badge/Google%20Chrome-supported-4285F4?style=flat-square&logo=googlechrome&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)
-![Status](https://img.shields.io/badge/status-public%20beta-f59e0b?style=flat-square)
+![Status](https://img.shields.io/badge/status-Beta%20V2.0-f59e0b?style=flat-square)
 
 <img src="assets/icons/Banner.jpeg" width="760" alt="Discord+ banner">
 
@@ -17,8 +17,6 @@
 ### Install:
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/jgancjhoihnobikhjmdnldagjpapahcp)
-![Edge Soon](https://img.shields.io/badge/Microsoft_Edge-SOON-64748b?style=for-the-badge&logo=microsoftedge&logoColor=white)
-![Firefox Soon](https://img.shields.io/badge/Firefox-SOON-64748b?style=for-the-badge&logo=firefoxbrowser&logoColor=white)
 
 </div>
 
@@ -34,7 +32,10 @@ Discord+ is a free browser extension that enhances Discord Web with additional f
 | 🖌️ Theme Creator | Create your own solid or gradient theme with custom colors. |
 | 🌈 Accent colors | Personalize supported buttons, icons and interface accents. |
 | ☀️ Brightness | Fine-tune the appearance of your custom theme. |
-| 🔤 Fonts | Choose a font that suits your preferences. |
+| 🔤 Fonts | Choose from 50 device fonts with searchable previews. |
+| 🖼️ Custom backgrounds | Upload and preview your own Discord background. |
+| 🎨 Custom icons | Personalize Home and individual server icons. |
+| 🟢 Status colors | Customize Online, Idle, Do Not Disturb and Offline colors. |
 | ⚙️ Integrated settings | Manage Discord+ directly inside Discord User Settings. |
 | 💾 Saved preferences | Keep your customization settings across browser sessions. |
 | 📋 What's New | Explore updates and release notes from the Overview page. |
@@ -44,8 +45,6 @@ Discord+ is a free browser extension that enhances Discord Web with additional f
 Discord+ is designed for **Google Chrome** and **Discord Web**.
 
 The public beta is available on the [Chrome Web Store](https://chromewebstore.google.com/detail/jgancjhoihnobikhjmdnldagjpapahcp).
-
-Extension ID: `jgancjhoihnobikhjmdnldagjpapahcp`.
 
 Once installed:
 
@@ -66,8 +65,9 @@ Discord+ uses Chrome storage to remember customization preferences. Read our [Pr
 
 ## 💬 Support
 
-- [Report a bug or suggest a feature](https://github.com/Cozynxis/Discord-Plus/issues)
-- [View the project](https://github.com/Cozynxis/Discord-Plus)
+- [Suggest a feature](https://cozynxis.github.io/Discord-Plus/ideas/)
+- [Get support](https://cozynxis.github.io/Discord-Plus/support/)
+- [View the roadmap](https://cozynxis.github.io/Discord-Plus/roadmap/)
 
 ## 📄 License
 
