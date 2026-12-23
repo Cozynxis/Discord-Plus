@@ -5,6 +5,7 @@ All notable changes to Discord+ are documented here.
 ## [Unreleased]
 
 ### Project
+- Removed the homepage wallpaper showcase for a cleaner layout.
 - Improved the homepage wallpaper preview with continuous image framing and translucent interface panels.
 - Refined homepage visuals with supplied neon wallpaper, consistent outline icons and simplified feature sections.
 - Refreshed homepage hero, feature showcase and upcoming background release preview.
