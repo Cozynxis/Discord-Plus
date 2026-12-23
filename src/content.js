@@ -195,7 +195,119 @@
 
 
   const themes = {"Default":null,"Midnight":["#10111a","#171925","#202335"],"Amethyst":["#21172e","#2b1d3c","#38264c"],"Ocean":["#10232d","#183440","#214552"],"Forest":["#14251e","#1d3329","#294638"],"Graphite":["#171719","#222225","#303034"]};
-  const fonts = {"Default":"","Inter":"Inter, system-ui, sans-serif","Arial":"Arial, sans-serif","Verdana":"Verdana, sans-serif","Segoe UI":"Segoe UI, sans-serif","Georgia":"Georgia, serif","Monospace":"Consolas, monospace"};
+  const fonts = {
+  "Default": "",
+  "Inter": "\"Inter\", sans-serif",
+  "Arial": "\"Arial\", sans-serif",
+  "Verdana": "\"Verdana\", sans-serif",
+  "Segoe UI": "\"Segoe UI\", sans-serif",
+  "Tahoma": "\"Tahoma\", sans-serif",
+  "Trebuchet MS": "\"Trebuchet MS\", sans-serif",
+  "Calibri": "\"Calibri\", sans-serif",
+  "Aptos": "\"Aptos\", sans-serif",
+  "Helvetica": "\"Helvetica\", sans-serif",
+  "Arial Narrow": "\"Arial Narrow\", sans-serif",
+  "Century Gothic": "\"Century Gothic\", sans-serif",
+  "Gill Sans": "\"Gill Sans\", sans-serif",
+  "Franklin Gothic Medium": "\"Franklin Gothic Medium\", sans-serif",
+  "Lucida Sans Unicode": "\"Lucida Sans Unicode\", sans-serif",
+  "Microsoft Sans Serif": "\"Microsoft Sans Serif\", sans-serif",
+  "Corbel": "\"Corbel\", sans-serif",
+  "Candara": "\"Candara\", sans-serif",
+  "Bahnschrift": "\"Bahnschrift\", sans-serif",
+  "Futura": "\"Futura\", sans-serif",
+  "Avenir": "\"Avenir\", sans-serif",
+  "Optima": "\"Optima\", sans-serif",
+  "Georgia": "\"Georgia\", serif",
+  "Times New Roman": "\"Times New Roman\", serif",
+  "Cambria": "\"Cambria\", serif",
+  "Garamond": "\"Garamond\", serif",
+  "Palatino Linotype": "\"Palatino Linotype\", serif",
+  "Book Antiqua": "\"Book Antiqua\", serif",
+  "Constantia": "\"Constantia\", serif",
+  "Baskerville": "\"Baskerville\", serif",
+  "Bodoni MT": "\"Bodoni MT\", serif",
+  "Didot": "\"Didot\", serif",
+  "Bookman Old Style": "\"Bookman Old Style\", serif",
+  "Century Schoolbook": "\"Century Schoolbook\", serif",
+  "Monospace": "Consolas, monospace",
+  "Consolas": "\"Consolas\", monospace",
+  "Courier New": "\"Courier New\", monospace",
+  "Cascadia Code": "\"Cascadia Code\", monospace",
+  "Cascadia Mono": "\"Cascadia Mono\", monospace",
+  "Lucida Console": "\"Lucida Console\", monospace",
+  "Menlo": "\"Menlo\", monospace",
+  "Monaco": "\"Monaco\", monospace",
+  "DejaVu Sans Mono": "\"DejaVu Sans Mono\", monospace",
+  "Comic Sans MS": "\"Comic Sans MS\", cursive",
+  "Impact": "\"Impact\", sans-serif",
+  "Copperplate Gothic Bold": "\"Copperplate Gothic Bold\", sans-serif",
+  "Segoe Print": "\"Segoe Print\", cursive",
+  "Segoe Script": "\"Segoe Script\", cursive",
+  "Brush Script MT": "\"Brush Script MT\", cursive",
+  "Gabriola": "\"Gabriola\", sans-serif",
+  "Jokerman": "\"Jokerman\", sans-serif"
+};
+  const fontGroups = {
+  "Sans serif": [
+    "Inter",
+    "Arial",
+    "Verdana",
+    "Segoe UI",
+    "Tahoma",
+    "Trebuchet MS",
+    "Calibri",
+    "Aptos",
+    "Helvetica",
+    "Arial Narrow",
+    "Century Gothic",
+    "Gill Sans",
+    "Franklin Gothic Medium",
+    "Lucida Sans Unicode",
+    "Microsoft Sans Serif",
+    "Corbel",
+    "Candara",
+    "Bahnschrift",
+    "Futura",
+    "Avenir",
+    "Optima"
+  ],
+  "Serif": [
+    "Georgia",
+    "Times New Roman",
+    "Cambria",
+    "Garamond",
+    "Palatino Linotype",
+    "Book Antiqua",
+    "Constantia",
+    "Baskerville",
+    "Bodoni MT",
+    "Didot",
+    "Bookman Old Style",
+    "Century Schoolbook"
+  ],
+  "Monospace": [
+    "Monospace",
+    "Consolas",
+    "Courier New",
+    "Cascadia Code",
+    "Cascadia Mono",
+    "Lucida Console",
+    "Menlo",
+    "Monaco",
+    "DejaVu Sans Mono"
+  ],
+  "Display & handwritten": [
+    "Comic Sans MS",
+    "Impact",
+    "Copperplate Gothic Bold",
+    "Segoe Print",
+    "Segoe Script",
+    "Brush Script MT",
+    "Gabriola",
+    "Jokerman"
+  ]
+};
   function applyPersonalization(){
     const root=document.documentElement;
     const palette=currentPalette();
@@ -419,7 +531,29 @@
     const menu=el("div","dp-font-menu");const trigger=el("button","dp-font-trigger",state.font+"  ▾");trigger.type="button";trigger.setAttribute("aria-expanded","false");const list=el("div","dp-font-list");list.hidden=true;
     const sample=el("div","dp-font-sample","The quick brown fox jumps over the lazy dog. 0123456789");sample.style.fontFamily=fonts[state.font]||"";
     trigger.onclick=()=>{list.hidden=!list.hidden;trigger.setAttribute("aria-expanded",String(!list.hidden));};
-    for(const [name,family] of Object.entries(fonts)){const b=el("button","dp-font-option",name);b.type="button";b.style.fontFamily=family;b.onclick=()=>{savePersonal("font",name);trigger.textContent=name+"  ▾";sample.style.fontFamily=family;list.hidden=true;trigger.setAttribute("aria-expanded","false");};list.append(b);}
+    const search=el("input","dp-font-search");
+    search.type="search";search.placeholder="Search fonts";search.setAttribute("aria-label","Search fonts");
+    const options=el("div","dp-font-options");
+    const note=el("small","dp-font-note","Fonts use your device's installed typefaces. Unavailable fonts use a fallback.");
+    function renderFonts(){
+      options.replaceChildren();
+      const query=search.value.trim().toLowerCase();
+      for(const [category,names] of Object.entries({"System":["Default"],...fontGroups})){
+        const matches=names.filter(name=>name.toLowerCase().includes(query));
+        if(!matches.length)continue;
+        options.append(el("div","dp-font-category",category));
+        for(const name of matches){
+          const family=fonts[name], b=el("button","dp-font-option",name);
+          b.type="button";b.style.fontFamily=family;
+          b.setAttribute("aria-pressed",String(state.font===name));
+          b.onclick=()=>{savePersonal("font",name);trigger.textContent=name+"  ▾";sample.style.fontFamily=family;list.hidden=true;trigger.setAttribute("aria-expanded","false");renderFonts();};
+          options.append(b);
+        }
+      }
+      if(!options.children.length)options.append(el("div","dp-font-category","No matching fonts"));
+    }
+    search.oninput=renderFonts;
+    list.append(search,options,note);renderFonts();
     menu.append(trigger,list);font.append(menu,sample);
     const resetAll=el("button","dp-native-button","Reset all personalization");resetAll.type="button";resetAll.onclick=async()=>{try{await saveWallpaper("");}catch{return;}Object.assign(state,defaults);custom=structuredClone(customDefault);savePersonal("theme","Default");renderPanel();};wrap.append(resetAll);return wrap;
   }

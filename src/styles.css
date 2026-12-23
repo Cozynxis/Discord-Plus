@@ -420,3 +420,10 @@ html.dp-wallpaper.dp-wallpaper #app-mount :is([class^="reaction_"],[class*=" rea
 .dp-update-actions{gap:7px;justify-content:flex-end}
 .dp-update-actions .dp-native-button{font-size:12px;padding:7px 12px;border-radius:6px;transition:background .15s,transform .15s}
 .dp-update-actions .dp-native-button:active{transform:scale(.97)}
+
+.dp-font-list{max-height:min(420px,55vh)!important;overflow:hidden!important;padding:8px!important}
+.dp-font-search{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border-subtle,#42434a);border-radius:6px;background:var(--input-background,#1e1f22);color:var(--text-normal,#dbdee1);font:inherit;margin-bottom:6px}
+.dp-font-options{max-height:min(300px,38vh);overflow-y:auto;scrollbar-width:thin}
+.dp-font-category{padding:9px 8px 4px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted,#949ba4)}
+.dp-font-option[aria-pressed="true"]{background:var(--background-modifier-selected,#393b44);color:var(--text-normal,#fff)}
+.dp-font-note{display:block;padding:8px 5px 2px;color:var(--text-muted,#949ba4);font-size:11px;line-height:1.4}
