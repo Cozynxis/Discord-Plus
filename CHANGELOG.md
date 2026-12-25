@@ -4,6 +4,8 @@ All notable changes to Discord+ are documented here.
 
 ## [Unreleased]
 
+- Simplified the Sounds page with native-style grouped rows, compact controls and no decorative music banner.
+
 - Switched custom audio playback to decoded Web Audio buffers to avoid media URL restrictions; added live volume percentages, playback indicators and detailed errors.
 
 - Improved Sounds settings with animated cards, individual toggles, stop/preview controls and experimental replacement of recognized native HTML audio sounds. Hashed asset names and Web Audio playback are not yet supported.

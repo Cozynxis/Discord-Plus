@@ -634,14 +634,18 @@
   });
   function soundsSettings() {
     const wrap = el("div", "dp-personal dp-sounds");
-    const note = el("p", "dp-description", "Upload your own sounds and make Discord sound like yours. Files stay on this device. Native sound replacement is experimental and depends on Discord’s audio player.");
-    const intro = el("div", "dp-sound-intro");
-    intro.append(el("span", "dp-sound-symbol", "♫"), el("h3", "", "Your sounds, your way"), note);
-    wrap.append(intro);
+    wrap.append(el("p", "dp-sounds-description", "Customize notification, call and interface sounds. Audio files are stored locally on this device."));
     const refreshers = [];
     for (const [title, entries] of soundGroups) {
       const group = el("section", "dp-section");
-      group.append(el("h3", "", title));
+      const descriptions = {
+        Notifications: "Choose sounds for messages and mentions.",
+        Calls: "Personalize ringtones and voice channel sounds.",
+        Interface: "Add feedback when interacting with Discord."
+      };
+      group.append(el("h3", "", title), el("p", "dp-description dp-sound-group-description", descriptions[title]));
+      const rows = el("div", "dp-sound-list");
+      group.append(rows);
       for (const [id, label] of entries) {
         const row = el("div", "dp-sound-row");
         const info = el("div", "dp-sound-info");
@@ -741,10 +745,17 @@
         toggle.onchange = () => {
           if (soundLibrary[id]) change({...soundLibrary[id],enabled:toggle.checked});
         };
-        controls.append(file, upload, play, reset, volume, volumeLabel);
-        controls.append(toggleLabel);
-        row.append(info, controls);
-        group.append(row);
+        const actions = el("div", "dp-sound-actions");
+        const level = el("div", "dp-sound-level");
+        const top = el("div", "dp-sound-top");
+        toggleLabel.lastChild.textContent = "";
+        toggle.setAttribute("aria-label", "Enable " + label);
+        top.append(info, toggleLabel);
+        actions.append(file, upload, play, reset);
+        level.append(el("span", "dp-sound-level-label", "Volume"), volume, volumeLabel);
+        controls.append(actions, level);
+        row.append(top, controls);
+        rows.append(row);
         refreshers.push(refresh);
         refresh();
       }
