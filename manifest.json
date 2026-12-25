@@ -5,7 +5,8 @@
   "version": "0.1.33",
   "minimum_chrome_version": "111",
   "permissions": [
-    "storage"
+    "storage",
+    "unlimitedStorage"
   ],
   "content_scripts": [
     {

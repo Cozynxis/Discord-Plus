@@ -4,6 +4,8 @@ All notable changes to Discord+ are documented here.
 
 ## [Unreleased]
 
+- Fixed native sound script regex syntax; incoming/outgoing call uploads now allow 120 seconds and 6 MB, with cancellation on native pause/load and a two-minute playback safety limit. Added unlimitedStorage for local audio files.
+
 - Simplified the Sounds page with native-style grouped rows, compact controls and no decorative music banner.
 
 - Switched custom audio playback to decoded Web Audio buffers to avoid media URL restrictions; added live volume percentages, playback indicators and detailed errors.

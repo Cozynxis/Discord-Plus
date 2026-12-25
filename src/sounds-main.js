@@ -24,7 +24,7 @@
   document.addEventListener("dp-sound-config", event => {
     sounds.clear();
     for (const [id, item] of Object.entries(event.detail || {})) {
-      if (item?.enabled && typeof item.data === "string" && /^data:audio\\//i.test(item.data) && item.data.length < 1100000) {
+      if (item?.enabled && typeof item.data === "string" && item.data.startsWith("data:audio/") && item.data.length < 8500000) {
         sounds.set(id, {data:item.data, volume:Math.max(0, Math.min(1, Number(item.volume ?? 50)/100))});
       }
     }
@@ -33,7 +33,7 @@
     try {
       const url = new URL(media.currentSrc || media.src, location.href);
       if (url.origin !== location.origin && url.hostname !== "cdn.discordapp.com") return;
-      const name = decodeURIComponent(url.pathname.split("/").pop()).replace(/\\.(mp3|ogg|wav|m4a|webm)$/i,"");
+      const name = decodeURIComponent(url.pathname.split("/").pop()).replace(/\.(mp3|ogg|wav|m4a|webm)$/i,"");
       return patterns.find(([, pattern]) => pattern.test(name))?.[0];
     } catch {}
   }
@@ -43,13 +43,16 @@
   }
   HTMLMediaElement.prototype.play = function (...args) {
     if (!(this instanceof HTMLAudioElement)) return originalPlay.apply(this,args);
-    const item = sounds.get(identify(this));
+    const id = identify(this);
+    const item = sounds.get(id);
     if (!item) { stop(this); return originalPlay.apply(this,args); }
     stop(this);
     const media = this;
-    let source, cancelled = false, gain;
+    let source, cancelled = false, gain, timeout;
+    const isCall = id === "incoming" || id === "outgoing";
     const player = {stop() {
       cancelled = true;
+      clearTimeout(timeout);
       try { source?.stop(); } catch {}
       gain?.disconnect();
     }};
@@ -69,15 +72,17 @@
         source = context.createBufferSource();
         gain = context.createGain();
         source.buffer = buffer;
-        source.loop = media.loop;
+        source.loop = media.loop || isCall;
         gain.gain.value = media.muted ? 0 : item.volume * media.volume;
         source.connect(gain);
         gain.connect(context.destination);
         source.onended = () => {
+          clearTimeout(timeout);
           gain.disconnect();
           if (replacements.get(media) === player) replacements.delete(media);
         };
         source.start();
+        if (isCall) timeout = setTimeout(() => stop(media),120000);
       } catch {
         if (cancelled) return;
         replacements.delete(media);

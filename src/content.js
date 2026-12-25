@@ -690,20 +690,24 @@
           const selected = file.files?.[0];
           file.value = "";
           if (!selected) return;
-          if (selected.size > 750000) {
-            status.textContent = "Choose an audio file smaller than 750 KB.";
+          const isCall = id === "incoming" || id === "outgoing";
+          const maxBytes = isCall ? 6000000 : 750000;
+          const maxDuration = isCall ? 120 : 30;
+          if (selected.size > maxBytes) {
+            status.textContent = isCall ? "Choose an audio file smaller than 6 MB." : "Choose an audio file smaller than 750 KB.";
             return;
           }
           upload.disabled = true;
           try {
-            const data = await new Promise((resolve, reject) => {
+            let data = await new Promise((resolve, reject) => {
               const reader = new FileReader();
               reader.onload = () => resolve(reader.result);
               reader.onerror = reject;
               reader.readAsDataURL(selected);
             });
+            if (!data.startsWith("data:audio/")) data = "data:audio/mpeg;base64," + data.slice(data.indexOf(",")+1);
             const decoded = await decodeSound(data,getSoundContext());
-            if (decoded.duration > 30) throw new Error("Maximum duration: 30 seconds.");
+            if (decoded.duration > maxDuration) throw new Error("Maximum duration: " + maxDuration + " seconds.");
             await change({name:selected.name,data,volume:soundLibrary[id]?.volume ?? 50,enabled:soundLibrary[id]?.enabled ?? false,duration:decoded.duration});
           } catch (error) {
             status.textContent = error.message || "Unsupported audio file.";
