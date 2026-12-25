@@ -6,6 +6,7 @@
   const originalPause = HTMLMediaElement.prototype.pause;
   const originalLoad = HTMLMediaElement.prototype.load;
   const replacements = new WeakMap();
+  const active = new Map();
   let context;
   const cache = new Map();
   document.addEventListener("pointerdown", () => {
@@ -22,6 +23,10 @@
     ["leave", /^(user[-_]?leave|voice[-_]?leave)$/i]
   ];
   document.addEventListener("dp-sound-config", event => {
+    for (const [media, player] of active) {
+      const next = event.detail?.[player.id];
+      if (!next?.enabled || next.data !== player.data) stop(media);
+    }
     sounds.clear();
     for (const [id, item] of Object.entries(event.detail || {})) {
       if (item?.enabled && typeof item.data === "string" && item.data.startsWith("data:audio/") && item.data.length < 8500000) {
@@ -39,25 +44,29 @@
   }
   function stop(media) {
     const audio = replacements.get(media);
-    if (audio) { audio.stop(); replacements.delete(media); }
+    if (audio) { audio.stop(); replacements.delete(media); active.delete(media); }
   }
   HTMLMediaElement.prototype.play = function (...args) {
     if (!(this instanceof HTMLAudioElement)) return originalPlay.apply(this,args);
     const id = identify(this);
     const item = sounds.get(id);
     if (!item) { stop(this); return originalPlay.apply(this,args); }
+    const existing = replacements.get(this);
+    if (existing && existing.id === id && existing.data === item.data && (id === "incoming" || id === "outgoing")) return existing.ready;
     stop(this);
+    originalPause.call(this);
     const media = this;
     let source, cancelled = false, gain, timeout;
     const isCall = id === "incoming" || id === "outgoing";
-    const player = {stop() {
+    const player = {id,data:item.data,stop() {
       cancelled = true;
       clearTimeout(timeout);
       try { source?.stop(); } catch {}
       gain?.disconnect();
     }};
     replacements.set(media,player);
-    return (async () => {
+    active.set(media,player);
+    player.ready = (async () => {
       try {
         context ||= new AudioContext();
         if (context.state !== "running") throw new Error("Audio context not unlocked");
@@ -79,16 +88,18 @@
         source.onended = () => {
           clearTimeout(timeout);
           gain.disconnect();
-          if (replacements.get(media) === player) replacements.delete(media);
+          if (replacements.get(media) === player) { replacements.delete(media); active.delete(media); }
         };
         source.start();
         if (isCall) timeout = setTimeout(() => stop(media),120000);
       } catch {
         if (cancelled) return;
         replacements.delete(media);
-        return originalPlay.apply(media,args);
+        active.delete(media);
+        console.warn("[Discord+] Custom sound unavailable; original suppressed.",id);
       }
     })();
+    return player.ready;
   };
   HTMLMediaElement.prototype.pause = function (...args) {
     stop(this);
@@ -98,5 +109,7 @@
     stop(this);
     return originalLoad.apply(this,args);
   };
+  document.addEventListener("emptied", event => stop(event.target), true);
+  window.addEventListener("pagehide", () => { for (const media of active.keys()) stop(media); });
   document.dispatchEvent(new Event("dp-sound-ready"));
 })();

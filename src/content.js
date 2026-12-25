@@ -655,7 +655,7 @@
         const controls = el("div", "dp-sound-controls");
         const file = el("input");
         file.type = "file";
-        file.accept = "audio/*,.mp3,.ogg,.wav";
+        file.accept = "audio/*,.mp3,.ogg,.wav,.m4a,.aac,.flac,.webm";
         file.hidden = true;
         const upload = el("button", "dp-native-button", "Upload");
         const play = el("button", "dp-native-button", "Preview");
@@ -705,7 +705,9 @@
               reader.onerror = reject;
               reader.readAsDataURL(selected);
             });
-            if (!data.startsWith("data:audio/")) data = "data:audio/mpeg;base64," + data.slice(data.indexOf(",")+1);
+            const extension = selected.name.split(".").pop().toLowerCase();
+            const mime = {m4a:"audio/mp4",aac:"audio/aac",mp3:"audio/mpeg",ogg:"audio/ogg",wav:"audio/wav",flac:"audio/flac",webm:"audio/webm"}[extension];
+            if (mime || !data.startsWith("data:audio/")) data = "data:" + (mime || "audio/mpeg") + ";base64," + data.slice(data.indexOf(",")+1);
             const decoded = await decodeSound(data,getSoundContext());
             if (decoded.duration > maxDuration) throw new Error("Maximum duration: " + maxDuration + " seconds.");
             await change({name:selected.name,data,volume:soundLibrary[id]?.volume ?? 50,enabled:soundLibrary[id]?.enabled ?? false,duration:decoded.duration});
