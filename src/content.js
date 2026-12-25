@@ -556,6 +556,51 @@
   ];
   let soundLibrary = {};
   let soundPreview = null;
+
+  let soundContext;
+  const decodedSounds = new Map();
+  function getSoundContext() {
+    if (!soundContext || soundContext.state === "closed") soundContext = new AudioContext();
+    return soundContext;
+  }
+  async function decodeSound(data, context) {
+    if (decodedSounds.has(data)) return decodedSounds.get(data);
+    const bytes = Uint8Array.from(atob(data.slice(data.indexOf(",")+1)), c => c.charCodeAt(0));
+    const buffer = await context.decodeAudioData(bytes.buffer);
+    if (decodedSounds.size >= 8) decodedSounds.clear();
+    decodedSounds.set(data, buffer);
+    return buffer;
+  }
+  function playLocalSound(item, onEnd = () => {}) {
+    const context = getSoundContext();
+    const resumed = context.resume();
+    let source, stopped = false;
+    const gain = context.createGain();
+    gain.gain.value = Math.max(0, Math.min(1, (item.volume ?? 50)/100));
+    gain.connect(context.destination);
+    const player = {
+      paused:false,
+      pause() {
+        if (stopped) return;
+        stopped = true;
+        this.paused = true;
+        try { source?.stop(); } catch {}
+        gain.disconnect();
+        onEnd();
+      },
+      setVolume(value) { gain.gain.value = value; }
+    };
+    player.ready = Promise.all([resumed, decodeSound(item.data,context)]).then(([,buffer]) => {
+      if (stopped) return;
+      source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(gain);
+      source.onended = () => player.pause();
+      source.start();
+    }).catch(error => { player.pause(); throw error; });
+    return player;
+  }
+
   function syncSounds() {
     document.dispatchEvent(new CustomEvent("dp-sound-config", {detail:soundLibrary}));
   }
@@ -585,9 +630,7 @@
     if (!event.target.closest("button, [role=button]")) return;
     const item = soundLibrary.click;
     if (!item?.enabled || !item.data) return;
-    const audio = new Audio(item.data);
-    audio.volume = (item.volume ?? 50) / 100;
-    audio.play().catch(() => {});
+    playLocalSound(item).ready.catch(console.warn);
   });
   function soundsSettings() {
     const wrap = el("div", "dp-personal dp-sounds");
@@ -618,17 +661,19 @@
         volume.min = "0";
         volume.max = "100";
         volume.setAttribute("aria-label", label + " volume");
+        const volumeLabel = el("span","dp-sound-volume","50%");
         const toggle = el("input");
         toggle.type = "checkbox";
         const toggleLabel = el("label", "dp-sound-toggle", "Enable");
         toggleLabel.prepend(toggle);
         function refresh() {
           const item = soundLibrary[id];
-          status.textContent = item?.name || "Default sound";
+          status.textContent = item ? item.name + (item.duration ? " · " + item.duration.toFixed(1) + "s" : "") : "Default sound";
           row.classList.toggle("dp-sound-active", Boolean(item?.enabled));
           row.classList.toggle("dp-sound-custom", Boolean(item));
           play.disabled = reset.disabled = volume.disabled = !item;
           volume.value = String(item?.volume ?? 50);
+          volumeLabel.textContent = volume.value + "%";
           toggle.checked = Boolean(item?.enabled);
           toggle.disabled = !item;
         }
@@ -653,12 +698,9 @@
               reader.onerror = reject;
               reader.readAsDataURL(selected);
             });
-            const context = new AudioContext();
-            try {
-              const decoded = await context.decodeAudioData(await selected.arrayBuffer());
-              if (decoded.duration > 30) throw new Error("Maximum duration: 30 seconds.");
-            } finally { await context.close(); }
-            await change({name:selected.name,data,volume:50,enabled:false});
+            const decoded = await decodeSound(data,getSoundContext());
+            if (decoded.duration > 30) throw new Error("Maximum duration: 30 seconds.");
+            await change({name:selected.name,data,volume:soundLibrary[id]?.volume ?? 50,enabled:soundLibrary[id]?.enabled ?? false,duration:decoded.duration});
           } catch (error) {
             status.textContent = error.message || "Unsupported audio file.";
           } finally { upload.disabled = false; }
@@ -670,23 +712,36 @@
           soundPreview?.pause();
           const item = soundLibrary[id];
           if (!item) return;
-          soundPreview = new Audio(item.data);
-          soundPreview.volume = Number(volume.value) / 100;
           play.textContent = "Stop";
           play.dataset.playing = "true";
-          const finish = () => { play.textContent = "Preview"; play.dataset.playing = "false"; };
-          soundPreview.addEventListener("ended", finish, {once:true});
-          soundPreview.addEventListener("pause", finish, {once:true});
-          soundPreview.play().catch(() => { status.textContent = "Could not play audio."; });
+          row.classList.add("dp-sound-playing");
+          const finish = () => {
+            play.textContent = "Preview";
+            play.dataset.playing = "false";
+            row.classList.remove("dp-sound-playing");
+          };
+          try {
+            soundPreview = playLocalSound({...item,volume:Number(volume.value)},finish);
+            soundPreview.ready.catch(error => {
+              status.textContent = "Playback failed: " + (error.message || error.name);
+            });
+          } catch (error) {
+            finish();
+            status.textContent = "Playback failed: " + error.message;
+          }
         };
         reset.onclick = () => { soundPreview?.pause(); change(null); };
+        volume.oninput = () => {
+          volumeLabel.textContent = volume.value + "%";
+          if (play.dataset.playing === "true") soundPreview?.setVolume(Number(volume.value)/100);
+        };
         volume.onchange = () => {
           if (soundLibrary[id]) change({...soundLibrary[id],volume:Number(volume.value)});
         };
         toggle.onchange = () => {
           if (soundLibrary[id]) change({...soundLibrary[id],enabled:toggle.checked});
         };
-        controls.append(file, upload, play, reset, volume);
+        controls.append(file, upload, play, reset, volume, volumeLabel);
         controls.append(toggleLabel);
         row.append(info, controls);
         group.append(row);
@@ -697,6 +752,7 @@
     }
     chrome.storage.local.get(soundKey).then(result => {
       soundLibrary = result[soundKey] || {};
+      refreshers.forEach(refresh => refresh());
     }).catch(console.warn);
     return wrap;
   }

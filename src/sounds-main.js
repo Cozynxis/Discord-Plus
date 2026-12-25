@@ -6,7 +6,13 @@
   const originalPause = HTMLMediaElement.prototype.pause;
   const originalLoad = HTMLMediaElement.prototype.load;
   const replacements = new WeakMap();
-  const ownAudio = new WeakSet();
+  let context;
+  const cache = new Map();
+  document.addEventListener("pointerdown", () => {
+    if (!sounds.size) return;
+    context ||= new AudioContext();
+    context.resume().catch(() => {});
+  }, {capture:true,passive:true});
   const patterns = [
     ["incoming", /^(call[-_]?ringing|incoming[-_]?call|ringtone[-_]?incoming)$/i],
     ["outgoing", /^(call[-_]?calling|outgoing[-_]?call|ringtone[-_]?outgoing)$/i],
@@ -33,25 +39,51 @@
   }
   function stop(media) {
     const audio = replacements.get(media);
-    if (audio) { originalPause.call(audio); replacements.delete(media); }
+    if (audio) { audio.stop(); replacements.delete(media); }
   }
   HTMLMediaElement.prototype.play = function (...args) {
-    if (!(this instanceof HTMLAudioElement) || ownAudio.has(this)) return originalPlay.apply(this,args);
+    if (!(this instanceof HTMLAudioElement)) return originalPlay.apply(this,args);
     const item = sounds.get(identify(this));
     if (!item) { stop(this); return originalPlay.apply(this,args); }
     stop(this);
-    const audio = new Audio(item.data);
-    ownAudio.add(audio);
-    audio.loop = this.loop;
-    audio.muted = this.muted;
-    audio.volume = item.volume * this.volume;
-    replacements.set(this,audio);
-    audio.addEventListener("ended", () => { if (replacements.get(this) === audio) replacements.delete(this); }, {once:true});
-    return originalPlay.call(audio).catch(() => {
-      if (replacements.get(this) !== audio) return;
-      replacements.delete(this);
-      return originalPlay.apply(this,args);
-    });
+    const media = this;
+    let source, cancelled = false, gain;
+    const player = {stop() {
+      cancelled = true;
+      try { source?.stop(); } catch {}
+      gain?.disconnect();
+    }};
+    replacements.set(media,player);
+    return (async () => {
+      try {
+        context ||= new AudioContext();
+        if (context.state !== "running") throw new Error("Audio context not unlocked");
+        let buffer = cache.get(item.data);
+        if (!buffer) {
+          const bytes = Uint8Array.from(atob(item.data.slice(item.data.indexOf(",")+1)), c => c.charCodeAt(0));
+          buffer = await context.decodeAudioData(bytes.buffer);
+          if (cache.size >= 8) cache.clear();
+          cache.set(item.data,buffer);
+        }
+        if (cancelled) return;
+        source = context.createBufferSource();
+        gain = context.createGain();
+        source.buffer = buffer;
+        source.loop = media.loop;
+        gain.gain.value = media.muted ? 0 : item.volume * media.volume;
+        source.connect(gain);
+        gain.connect(context.destination);
+        source.onended = () => {
+          gain.disconnect();
+          if (replacements.get(media) === player) replacements.delete(media);
+        };
+        source.start();
+      } catch {
+        if (cancelled) return;
+        replacements.delete(media);
+        return originalPlay.apply(media,args);
+      }
+    })();
   };
   HTMLMediaElement.prototype.pause = function (...args) {
     stop(this);
