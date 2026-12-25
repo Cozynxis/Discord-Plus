@@ -4,6 +4,8 @@ All notable changes to Discord+ are documented here.
 
 ## [Unreleased]
 
+- Improved Sounds settings with animated cards, individual toggles, stop/preview controls and experimental replacement of recognized native HTML audio sounds. Hashed asset names and Web Audio playback are not yet supported.
+
 - Added Sounds settings with local audio uploads, previews, volume controls, reset and optional interface click sounds. Native notification and call replacement is not yet implemented.
 
 - Refreshed public README and homepage for Beta V2.0, simplified installation information and highlighted new personalization features.

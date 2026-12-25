@@ -554,3 +554,20 @@ a[href="/channels/@me"] :has(> .dp-custom-icon-overlay){position:relative!import
 .dp-sound-controls input[type=range] { width:90px; accent-color:var(--brand-500,#5865f2); }
 .dp-sound-toggle { display:flex; align-items:center; gap:6px; }
 .dp-sound-controls button:disabled { opacity:.45; cursor:not-allowed; }
+
+.dp-sounds { animation:dp-sounds-enter .22s ease-out; }
+.dp-sound-intro { padding:20px; border:1px solid var(--dp-ui-border); border-radius:12px; background:var(--dp-ui-card); margin-bottom:20px; }
+.dp-sound-symbol { display:inline-grid; place-items:center; width:42px; height:42px; border-radius:12px; background:var(--brand-500,#5865f2); color:white; font-size:26px; }
+.dp-sound-intro h3 { margin:12px 0 6px; }
+.dp-sounds .dp-section { margin-bottom:20px; }
+.dp-sound-row { padding:14px; margin:8px 0; border:1px solid var(--dp-ui-border); border-radius:9px; background:var(--dp-ui-card); transition:background .18s,border-color .18s; }
+.dp-sound-row:hover { background:var(--dp-ui-hover); }
+.dp-sound-active { border-color:var(--status-positive,#23a55a); }
+.dp-sound-active .dp-sound-info p { color:var(--status-positive,#23a55a); }
+.dp-sound-toggle input { appearance:none; width:34px; height:20px; border-radius:20px; background:#777; position:relative; cursor:pointer; transition:background .18s; }
+.dp-sound-toggle input:checked { background:var(--brand-500,#5865f2); }
+.dp-sound-toggle input:before { content:""; position:absolute; width:14px; height:14px; top:3px; left:3px; background:white; border-radius:50%; transition:transform .18s; }
+.dp-sound-toggle input:checked:before { transform:translateX(14px); }
+.dp-sound-toggle input:disabled { opacity:.45; cursor:not-allowed; }
+@keyframes dp-sounds-enter { from {opacity:0; transform:translateY(5px)} to {opacity:1; transform:translateY(0)} }
+@media(prefers-reduced-motion:reduce) { .dp-sounds,.dp-sound-row,.dp-sound-toggle input,.dp-sound-toggle input:before { animation:none; transition:none; } }

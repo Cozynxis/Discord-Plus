@@ -13,6 +13,16 @@
         "https://discord.com/*"
       ],
       "js": [
+        "src/sounds-main.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://discord.com/*"
+      ],
+      "js": [
         "src/guild-names.js"
       ],
       "run_at": "document_idle",

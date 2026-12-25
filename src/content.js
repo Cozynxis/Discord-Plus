@@ -111,6 +111,7 @@
     selectTab(true);
   }
   function closePanel() {
+    soundPreview?.pause();
     document.getElementById("dp-settings-panel")?.remove();
     if (previousPanel) {
       for (const {node,hidden,display} of previousPanel.children) { node.hidden=hidden; node.style.display=display; }
@@ -185,6 +186,7 @@
     releases.forEach((release,index)=>{const b=el("button","dp-release-choice","v"+release.version);b.type="button";b.onclick=()=>show(index);list.append(b);});nav.append(prev,list,next);news.append(heading,el("p","dp-news-sub","Explore the latest improvements and previous releases."),nav,frame);page.append(hero,news);show(0);requestAnimationFrame(sync);return page;
   }
   function renderPanel() {
+    soundPreview?.pause();
     if (!activeTab || !chrome.runtime?.id) return;
     const target = getContentParent();
     if (!target) { closePanel(); return; }
@@ -554,12 +556,18 @@
   ];
   let soundLibrary = {};
   let soundPreview = null;
+  function syncSounds() {
+    document.dispatchEvent(new CustomEvent("dp-sound-config", {detail:soundLibrary}));
+  }
+  document.addEventListener("dp-sound-ready", syncSounds);
   chrome.storage.local.get(soundKey).then(result => {
     soundLibrary = result[soundKey] || {};
+    syncSounds();
   }).catch(console.warn);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes[soundKey]) {
       soundLibrary = changes[soundKey].newValue || {};
+      syncSounds();
     }
   });
   async function saveSound(id, value) {
@@ -569,6 +577,7 @@
     else delete next[id];
     await chrome.storage.local.set({[soundKey]:next});
     soundLibrary = next;
+    syncSounds();
   }
   document.addEventListener("click", event => {
     if (!event.isTrusted || !(event.target instanceof Element)) return;
@@ -582,8 +591,11 @@
   });
   function soundsSettings() {
     const wrap = el("div", "dp-personal dp-sounds");
-    const note = el("p", "dp-description", "Your audio stays on this device. Notification and call sounds are preview-only for now; interface clicks can already be enabled.");
-    wrap.append(note);
+    const note = el("p", "dp-description", "Upload your own sounds and make Discord sound like yours. Files stay on this device. Native sound replacement is experimental and depends on Discord’s audio player.");
+    const intro = el("div", "dp-sound-intro");
+    intro.append(el("span", "dp-sound-symbol", "♫"), el("h3", "", "Your sounds, your way"), note);
+    wrap.append(intro);
+    const refreshers = [];
     for (const [title, entries] of soundGroups) {
       const group = el("section", "dp-section");
       group.append(el("h3", "", title));
@@ -613,6 +625,8 @@
         function refresh() {
           const item = soundLibrary[id];
           status.textContent = item?.name || "Default sound";
+          row.classList.toggle("dp-sound-active", Boolean(item?.enabled));
+          row.classList.toggle("dp-sound-custom", Boolean(item));
           play.disabled = reset.disabled = volume.disabled = !item;
           volume.value = String(item?.volume ?? 50);
           toggle.checked = Boolean(item?.enabled);
@@ -650,11 +664,19 @@
           } finally { upload.disabled = false; }
         };
         play.onclick = () => {
+          if (soundPreview && !soundPreview.paused && play.dataset.playing === "true") {
+            soundPreview.pause(); return;
+          }
           soundPreview?.pause();
           const item = soundLibrary[id];
           if (!item) return;
           soundPreview = new Audio(item.data);
           soundPreview.volume = Number(volume.value) / 100;
+          play.textContent = "Stop";
+          play.dataset.playing = "true";
+          const finish = () => { play.textContent = "Preview"; play.dataset.playing = "false"; };
+          soundPreview.addEventListener("ended", finish, {once:true});
+          soundPreview.addEventListener("pause", finish, {once:true});
           soundPreview.play().catch(() => { status.textContent = "Could not play audio."; });
         };
         reset.onclick = () => { soundPreview?.pause(); change(null); };
@@ -665,9 +687,10 @@
           if (soundLibrary[id]) change({...soundLibrary[id],enabled:toggle.checked});
         };
         controls.append(file, upload, play, reset, volume);
-        if (id === "click") controls.append(toggleLabel);
+        controls.append(toggleLabel);
         row.append(info, controls);
         group.append(row);
+        refreshers.push(refresh);
         refresh();
       }
       wrap.append(group);
