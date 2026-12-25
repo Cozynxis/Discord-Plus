@@ -4,6 +4,8 @@ All notable changes to Discord+ are documented here.
 
 ## [Unreleased]
 
+- Automatically recognize standard and seasonal Discord notification, ringtone, join, leave and disconnect audio hashes; restrict replacement to Discord static sound assets and improve audio unlocking.
+
 - Added opt-in detection and local mapping of hashed native HTML audio assets for sound replacement; Web Audio-only native playback remains unsupported.
 
 - Explicit M4A/AAC upload support and MIME normalization; recognized enabled native sounds now suppress original playback even on custom playback failure, avoid repeated call overlap and stop on source reset or configuration changes.
