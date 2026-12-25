@@ -555,6 +555,18 @@
     ["Interface", [["click","Button click"]]]
   ];
   let soundLibrary = {};
+  let soundMappings = {};
+  chrome.storage.local.get("dpSoundMappings").then(result => {
+    soundMappings = result.dpSoundMappings || {};
+    document.dispatchEvent(new CustomEvent("dp-sound-mappings",{detail:soundMappings}));
+  });
+  document.addEventListener("dp-sound-learned", event => {
+    const {url,id} = event.detail || {};
+    if (typeof url !== "string" || !/^https:\/\/(discord\.com|cdn\.discordapp\.com)\/assets\//.test(url) || !soundGroups.some(([,entries]) => entries.some(([key]) => key === id))) return;
+    soundMappings[url] = id;
+    chrome.storage.local.set({dpSoundMappings:soundMappings}).catch(console.warn);
+    document.dispatchEvent(new CustomEvent("dp-sound-mapping-updated",{detail:id}));
+  });
   let soundPreview = null;
 
   let soundContext;
@@ -660,6 +672,14 @@
         const upload = el("button", "dp-native-button", "Upload");
         const play = el("button", "dp-native-button", "Preview");
         const reset = el("button", "dp-native-button", "Reset");
+        const learn = el("button", "dp-native-button", "Detect original");
+        learn.title = "Detect the next native Discord asset sound. Trigger only the sound you want to replace.";
+        learn.onclick = () => {
+          document.dispatchEvent(new CustomEvent("dp-sound-learn",{detail:id}));
+          status.textContent = "Waiting for original sound…";
+          setTimeout(() => { document.dispatchEvent(new CustomEvent("dp-sound-learn",{detail:null})); if (status.textContent === "Waiting for original sound…") status.textContent = "No sound detected. Try again."; },20000);
+        };
+        document.addEventListener("dp-sound-mapping-updated", event => { if (event.detail === id && row.isConnected) status.textContent = "Original sound detected"; });
         const volume = el("input");
         volume.type = "range";
         volume.min = "0";
@@ -758,6 +778,7 @@
         toggle.setAttribute("aria-label", "Enable " + label);
         top.append(info, toggleLabel);
         actions.append(file, upload, play, reset);
+        if (id !== "click") actions.append(learn);
         level.append(el("span", "dp-sound-level-label", "Volume"), volume, volumeLabel);
         controls.append(actions, level);
         row.append(top, controls);

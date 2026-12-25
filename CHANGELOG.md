@@ -4,6 +4,8 @@ All notable changes to Discord+ are documented here.
 
 ## [Unreleased]
 
+- Added opt-in detection and local mapping of hashed native HTML audio assets for sound replacement; Web Audio-only native playback remains unsupported.
+
 - Explicit M4A/AAC upload support and MIME normalization; recognized enabled native sounds now suppress original playback even on custom playback failure, avoid repeated call overlap and stop on source reset or configuration changes.
 
 - Fixed native sound script regex syntax; incoming/outgoing call uploads now allow 120 seconds and 6 MB, with cancellation on native pause/load and a two-minute playback safety limit. Added unlimitedStorage for local audio files.

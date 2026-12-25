@@ -2,6 +2,15 @@
 (() => {
   "use strict";
   const sounds = new Map();
+  const learned = new Map();
+  let learning = null;
+  document.addEventListener("dp-sound-learn", event => {
+    learning = patterns.some(([id]) => id === event.detail) ? event.detail : null;
+  });
+  document.addEventListener("dp-sound-mappings", event => {
+    learned.clear();
+    for (const [url,id] of Object.entries(event.detail || {})) if (typeof id === "string") learned.set(url,id);
+  });
   const originalPlay = HTMLMediaElement.prototype.play;
   const originalPause = HTMLMediaElement.prototype.pause;
   const originalLoad = HTMLMediaElement.prototype.load;
@@ -38,6 +47,13 @@
     try {
       const url = new URL(media.currentSrc || media.src, location.href);
       if (url.origin !== location.origin && url.hostname !== "cdn.discordapp.com") return;
+      if (learning && /\.(mp3|ogg|wav|m4a|webm|aac)(?:$)/i.test(url.pathname) && /\/assets\//.test(url.pathname)) {
+        const id = learning;
+        learning = null;
+        learned.set(url.origin + url.pathname,id);
+        document.dispatchEvent(new CustomEvent("dp-sound-learned",{detail:{url:url.origin + url.pathname,id}}));
+      }
+      if (learned.has(url.origin + url.pathname)) return learned.get(url.origin + url.pathname);
       const name = decodeURIComponent(url.pathname.split("/").pop()).replace(/\.(mp3|ogg|wav|m4a|webm)$/i,"");
       return patterns.find(([, pattern]) => pattern.test(name))?.[0];
     } catch {}
